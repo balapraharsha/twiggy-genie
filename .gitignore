@@ -1,0 +1,10 @@
+env/
+.venv/
+*cache*
+.env*
+!.env.example
+*.db*
+data*
+*.log
+.key
+*.zip
