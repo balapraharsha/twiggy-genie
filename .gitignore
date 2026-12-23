@@ -8,3 +8,6 @@ data*
 *.log
 .key
 *.zip
+.vercel/
+.vercel
+.env*

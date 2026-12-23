@@ -300,11 +300,20 @@ def commerce(req: Request, name: str, args: dict):
     return run(req.state.uid, name, params)
 
 
-
 from agent import Turn, converse
 
 
 @app.post("/api/chat")
 async def chat(req: Request, data: Turn):
     return await converse(app, req.state.uid, req.headers["authorization"], data.text)
-app.mount("/",transport)
+
+
+from stream import stream
+
+
+@app.post("/api/stream")
+async def streaming(req: Request, data: Turn):
+    return stream(app, req.state.uid, req.headers["authorization"], data.text)
+
+
+app.mount("/", transport)

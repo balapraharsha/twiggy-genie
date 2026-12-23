@@ -49,7 +49,7 @@ class Block(Exception):
     pass
 
 
-async def converse(app, u, auth, text):
+async def converse(app, u, auth, text, queue=None):
     trace = []
     t = text.strip().lower()
     with locked(u) as (_, st):
@@ -229,7 +229,7 @@ async def converse(app, u, auth, text):
                     "No eligible match within your constraints and current opening hours.",
                     "blocked",
                 )
-            if not words.intersection({"order", "get", "add", "buy"}):
+            if n == 1 and not words.intersection({"order", "get", "add", "buy"}):
                 return finish(
                     "These match your profile. Choose a dish to add it.",
                     "recommend",
@@ -265,6 +265,8 @@ async def converse(app, u, auth, text):
                             result="ok" if data.get("ok") else "blocked",
                         )
                     )
+                    if queue:
+                        await queue.put(dict(event=trace[-1]))
                     if not data.get("ok"):
                         raise Block(data.get("error") or "Invalid response")
                     return data["data"]

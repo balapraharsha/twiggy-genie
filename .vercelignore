@@ -1,0 +1,15 @@
+env
+.venv
+.env*
+.key
+*.log
+*.db*
+*.zip
+data
+__pycache__
+.pytest_cache
+.ruff_cache
+.git
+test_app.py
+evaluate.py
+*.png

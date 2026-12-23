@@ -48,3 +48,82 @@ def test_auth():
             != h.post("/api/eval/token", json=profile).json()
         )
         assert h.get("/ready").is_success
+
+
+import pytest
+
+
+def basket():
+    u = create(Profile(**profile))
+    d = execute(u, "search_restaurants")["matches"][0]
+    execute(u, "add_to_cart", dish_id=d["id"], quantity=1)
+    return u, d
+
+
+def test_concurrent():
+    u, d = basket()
+    key = execute(u, "preview_order")["confirmation_id"]
+
+    def place(i):
+        return run(u, "place_order", dict(confirmation_id=key)).ok
+
+    with ThreadPoolExecutor(6) as pool:
+        assert sum(pool.map(place, range(6))) == 1
+    assert len(execute(u, "orders")["orders"]) == 1
+
+
+def test_integrity():
+    u, d = basket()
+    other, _ = basket()
+
+    def preview():
+        return dict(confirmation_id=execute(u, "preview_order")["confirmation_id"])
+
+    v = preview()
+    assert not run(other, "place_order", v).ok
+    assert not run(u, "place_order", dict(confirmation_id="wrong")).ok
+    execute(u, "update_cart", dish_id=d["id"], quantity=2)
+    assert not run(u, "place_order", v).ok
+    v = preview()
+    with locked(u) as (_, st):
+        st["preview"]["expires"] = 0
+    assert not run(u, "place_order", v).ok
+    v = preview()
+    with locked(u) as (_, st):
+        st["profile"]["budget"] = 1
+    assert not run(u, "place_order", v).ok
+
+
+@pytest.mark.parametrize("price", [2000, 2001])
+def test_threshold(monkeypatch, price):
+    u, d = basket()
+    monkeypatch.setitem(dishes[d["id"]], "price", price)
+    key = execute(u, "preview_order")["confirmation_id"]
+    if price > 2000:
+        assert not run(u, "place_order", dict(confirmation_id=key)).ok
+        key = execute(u, "confirm_high_value", confirmation_id=key)["confirmation_id"]
+    assert execute(u, "place_order", confirmation_id=key)["status"] == "PLACED"
+
+
+def test_safety(monkeypatch):
+    u, d = basket()
+    p = Profile(**profile).model_dump()
+    assert reason(dict(d, allergens=["peanut"]), p)
+    assert reason(dict(d, allergens=None), p)
+    assert reason(dict(d, jain_friendly=False), dict(p, diet="jain"))
+    assert reason(dict(d, veg_type="egg"), p)
+    assert reason(dict(d, price=1), dict(p, allergens=["unknown"]))
+    assert "description" not in d
+    for r in restaurants.values():
+        assert "description" not in str(execute(u, "get_menu", restaurant_id=r["id"]))
+    monkeypatch.setitem(restaurants[d["restaurant_id"]], "is_open", False)
+    assert not run(u, "preview_order", {}).ok
+
+
+def test_lifecycle():
+    from types import SimpleNamespace
+
+    assert [
+        status(SimpleNamespace(created=time.time() - n, cancelled=False))
+        for n in (0, 31, 121, 601, 1201)
+    ] == ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]
