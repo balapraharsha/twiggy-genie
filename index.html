@@ -231,6 +231,8 @@
         max-height: 49vh;
       }
     }
+    :focus-visible{outline:3px solid #b94517;outline-offset:3px} button{min-height:42px}#feed p{line-height:1.6}#trace{padding:.4rem 0}progress{accent-color:#be4005;width:100%}
+    @media(max-width:510px){#compose input{padding:9px}#compose button{padding:8px}#compose{gap:5px}#feed{max-height:47vh}}
   </style>
   <header>
     <b class="logo"><i>✦</i> Twiggy Genie</b>
@@ -267,12 +269,13 @@
       <small id="where"></small>
       <h1>What are you <i>craving?</i></h1>
       <div id="feed" aria-live="polite"></div>
-      <div id="trace"></div>
+      <div id="trace" aria-live="polite"></div>
       <div id="notice" role="status"></div>
       <button class="chip" onclick="send('Spicy vegetarian under ₹300')">
         Spicy under ₹300</button
       ><button class="chip" onclick="send('Show me biryani')">Biryani</button
       ><button class="chip" onclick="send('Desserts')">Desserts</button>
+      <button class="chip" onclick="send('Bhai kuch spicy veg 250 ke andar, peanuts nahi hona chahiye')">Hinglish · ₹250</button>
       <form id="compose">
         <input
           required
@@ -284,7 +287,7 @@
         ><button class="hot">Send ↑</button>
       </form>
       <small
-        >Based on declared allergens only. Cross-contact is possible.</small
+        >Requests may be processed by an AI provider. Avoid personal details. Set allergies in Profile. Cross-contact is possible.</small
       >
     </section>
     <aside>
@@ -483,6 +486,7 @@
     async function track() {
       if (!token) return;
       let r = await tool("orders");
+      const expanded = new Set([...$("live").querySelectorAll("details[open]")].map(d=>d.dataset.order))
       $("live").replaceChildren();
       for (let x of r.orders.slice(0, 5)) {
         let d = el("details", "");
@@ -493,6 +497,11 @@
             x.items.map((i) => i.quantity + " × " + i.name).join(", "),
           ),
         );
+        d.dataset.order=x.order_id;d.open=expanded.has(x.order_id)
+        const stages=["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"]
+        if(stages.includes(x.status)){
+          let meter=document.createElement("progress");meter.max=5;meter.value=stages.indexOf(x.status)+1;meter.setAttribute("aria-label","Delivery progress");d.append(document.createElement("br"),meter)
+        }
         $("live").append(d);
         if (["PLACED", "ACCEPTED"].includes(x.status))
           d.append(
@@ -511,12 +520,13 @@
     setInterval(() => {
       if (
         !document.hidden &&
-        $("live").querySelector("details") &&
-        !$("live").querySelector("[open]")
+        $("live").querySelector("details")
       )
-        track().catch(() => {});
+        track().catch(() => { $("notice").textContent="Status refresh failed. Retry with Track latest." });
     }, 10000);
+    function stale(){document.querySelectorAll("#feed button").forEach(b=>{if(b.textContent.startsWith("Confirm"))b.disabled=true})}
     async function change(id, n) {
+      stale()
       try {
         await tool("update_cart", { dish_id: id, quantity: n });
         await refresh();
@@ -559,7 +569,7 @@
               d.append(
                 el(
                   "summary",
-                  v.event.tool + " · " + v.event.ms + " ms · " + v.event.result,
+                  v.event.tool + " · "+(v.event.transport||"")+" · " + v.event.ms + " ms · " + v.event.result,
                 ),
                 el("pre", JSON.stringify(v.event.inputs, null, 2)),
               );
@@ -570,6 +580,7 @@
         if (!answer) throw Error("Interrupted. Check orders before retrying.");
         $("notice").textContent = "";
         await refresh();
+        $("trace").prepend(el("small",answer.planner==="model"?"AI planner · "+answer.model:answer.planner==="fallback"?"Local rules · model unavailable":"Direct action"))
         if (!answer.kind.startsWith("confirm"))
           feed.append(el("p", answer.message));
         for (let d of answer.kind === "confirm"
@@ -598,7 +609,7 @@
               answer.kind === "confirm" ? "Add another" : "Add +",
               async () => {
                 try {
-                  await tool("add_to_cart", { dish_id: d.id });
+                  stale();await tool("add_to_cart", { dish_id: d.id,request_id:crypto.randomUUID() });
                   await refresh();
                 } catch (e) {
                   $("notice").textContent = e.message;
@@ -614,7 +625,7 @@
             btn(
               answer.kind === "confirm" ? "Confirm order" : "Confirm again",
               () => send(answer.kind),
-            ),
+            ),btn("Not yet",()=>send("Not yet")),
           );
         feed.scrollTop = feed.scrollHeight;
       } catch (e) {

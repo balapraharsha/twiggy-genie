@@ -7,46 +7,7 @@ class Turn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
 
 
-class Hint(BaseModel):
-    query: str = Field(max_length=70)
-    clarify: bool
-    tool: Literal["search_restaurants", "view_cart", "track_order", "clarify"] = (
-        "search_restaurants"
-    )
-    quantity: int = Field(default=1, ge=1, le=100)
-
-
-async def hint(text):
-    if not os.getenv("LLM_KEY"):
-        return None
-    async with httpx.AsyncClient(timeout=4) as h:
-        for i in range(2):
-            try:
-                resp = await h.post(
-                    os.getenv(
-                        "LLM_URL", "https://api.groq.com/openai/v1/chat/completions"
-                    ),
-                    headers={"Authorization": "Bearer " + os.environ["LLM_KEY"]},
-                    json=dict(
-                        model=os.environ["LLM_MODEL"],
-                        response_format={"type": "json_object"},
-                        messages=[
-                            dict(
-                                role="system",
-                                content="Extract food search as JSON with query (short English dish or cuisine, empty for general search), clarify (boolean for ambiguous requests), quantity (integer, default 1), tool (search_restaurants, view_cart, track_order or clarify). Never attempt to check out.",
-                            ),
-                            dict(role="user", content=text),
-                        ],
-                    ),
-                )
-                resp.raise_for_status()
-                return Hint.model_validate_json(
-                    resp.json()["choices"][0]["message"]["content"]
-                )
-            except (httpx.HTTPError, KeyError, IndexError, ValueError):
-                if i == 0:
-                    await asyncio.sleep(0.2 + random.random() * 0.2)
-    return None
+from planner import hint
 
 
 class Block(Exception):
@@ -68,8 +29,50 @@ async def converse(app, u, auth, text, queue=None):
         r"avoid \1",
         t,
     )
+    intent = None
+    approval = t.rstrip(".!") in {
+        "confirm",
+        "confirm again",
+        "yes, place the order",
+        "yes place the order",
+        "place the order",
+    }
+    decline = (
+        bool(
+            re.search(
+                r"\b(?:no,? don['’]?t|do not place|don['’]?t place|not yet|stop|hold off)\b",
+                t,
+            )
+        )
+        or t == "no"
+    )
     with locked(u) as (_, st):
+        st["turn"] = turn = uid()
+        refs = st.get("suggestions", [])
+        previous_version = st["version"]
+        context = dict(
+            cart=[
+                dict(name=dishes[k]["name"], quantity=n) for k, n in st["items"].items()
+            ],
+            options=[dishes[k]["name"] for k in refs],
+            diet=policy(st)["diet"],
+            budget=policy(st)["budget"],
+        )
         pending = st.pop("approval", None)
+    if not (approval or decline or t == "preview"):
+        try:
+            intent = await asyncio.wait_for(hint(text, context), 5)
+        except TimeoutError:
+            pass
+    with locked(u) as (_, st):
+        if st.get("turn") != turn or st["version"] != previous_version:
+            return dict(
+                kind="error",
+                message="The cart or conversation changed. Review again.",
+                trace=[],
+                cards=[],
+            )
+        before = dict(st["rules"])
         items = st["items"]
         rules = st["rules"]
         price = re.search(
@@ -98,25 +101,67 @@ async def converse(app, u, auth, text, queue=None):
                 for n in [a] + names
             ):
                 rules["allergens"] = list(set(rules.get("allergens", []) + [a]))
-        if price or re.search(r"jain|veg|allerg|without|free|no |avoid", t):
+        minutes = re.search(r"(\d+)\s*min", t)
+        if minutes:
+            rules["max_eta"] = int(minutes[1])
+        if intent:
+            for field in ("budget", "max_eta"):
+                limit = getattr(intent, field)
+                if limit is not None:
+                    rules[field] = min(rules.get(field, limit), limit)
+            if intent.diet:
+                for diet in ("jain", "veg", "eggetarian", "nonveg"):
+                    if diet in (rules.get("diet"), intent.diet):
+                        rules["diet"] = diet
+                        break
+            if intent.allergens:
+                rules["allergens"] = sorted(
+                    set(rules.get("allergens", [])) | set(map(norm, intent.allergens))
+                )
+        if before != rules:
             changed(st)
         p = policy(st)
 
+    version = st["version"]
+
     def finish(msg, kind="answer", cards=None, preview=None):
         with locked(u) as (_, s1):
+            if s1.get("turn") == turn and cards:
+                s1["suggestions"] = [x["id"] for x in cards]
             s1["history"] = (s1["history"] + [dict(user=text, reply=msg)])[-30:]
             if (
                 preview
+                and s1.get("turn") == turn
                 and s1.get("preview", {}).get("confirmation_id")
                 == preview["confirmation_id"]
             ):
                 s1["approval"] = preview
-        return dict(message=msg, kind=kind, cards=cards or [], trace=trace)
+        return dict(
+            message=msg,
+            kind=kind,
+            cards=cards or [],
+            trace=trace,
+            model=intent.model if intent else None,
+            tokens=intent.tokens if intent else None,
+            planner="model"
+            if intent
+            else ("direct" if approval or decline or t == "preview" else "fallback"),
+        )
 
     async def plan(call):
-        if t in ["confirm", "confirm again"]:
+        if decline:
+            return finish(
+                "Nothing placed. Review again whenever you’re ready.", "paused"
+            )
+        if approval:
             if not pending:
                 return finish("Preview your cart first.", "clarify")
+            if (pending["total"] > 2000 and pending["level"] == 1) != (
+                t == "confirm again"
+            ):
+                return finish(
+                    "Approval stage mismatch. Please preview again.", "clarify"
+                )
             if pending["level"] == 2:
                 v = await call(
                     "confirm_high_value", confirmation_id=pending["confirmation_id"]
@@ -128,44 +173,134 @@ async def converse(app, u, auth, text, queue=None):
                 )
             v = await call("place_order", confirmation_id=pending["confirmation_id"])
             return finish("Order placed • " + v["order_id"], "placed")
-        if re.fullmatch(r"cancel (my )?(last )?order", t) or re.search(
-            r"where is|track|status", t
-        ):
-            x = await call("cancel_order" if t.startswith("cancel") else "track_order")
+        explicit_cancel = re.fullmatch(r"cancel (my )?((?:last|previous) )?order", t)
+        if explicit_cancel or re.search(r"where is|track|status", t):
+            x = await call("cancel_order" if explicit_cancel else "track_order")
             return finish(x["status"].replace("_", " ") + " • ₹" + str(x["total"]))
-        qty = re.search(r"\b(\d+|two|three|one)\b(?!\s*(?:minute|min|rupee))", t)
-        n = 1
-        if qty and re.search(r"(order|get me|make it|for|add)\s+$", t[: qty.start()]):
-            n = int({"two": "2", "three": "3", "one": "1"}.get(qty[1], qty[1]))
+        h = intent
+        if t in (
+            "show me the final cart",
+            "show final cart",
+            "final cart",
+            "review cart",
+            "preview",
+        ):
+            action = "preview"
+        elif (
+            t in ("show me the cart", "show my cart", "view cart", "show cart")
+            or h
+            and h.tool == "view_cart"
+        ):
+            snap = await call("view_cart")
+            return finish(
+                f"Cart total ₹{snap['total']} • "
+                + ", ".join(
+                    str(d["quantity"]) + " × " + d["name"] for d in snap["items"]
+                )
+            )
+        elif h and h.tool == "track_order":
+            return finish((await call("track_order"))["status"])
+        else:
+            action = "preview" if h and h.tool == "preview_order" else "search"
+        nums = {"two": 2, "three": 3, "one": 1, "do": 2, "teen": 3}
+        qty = re.search(
+            r"\b(?:order|get me|make (?:it|that)|for|add|quantity to)\s+(\d+|two|three|one|do|teen)\b",
+            t,
+        )
+        n = (
+            int(nums.get(qty[1], qty[1]))
+            if qty
+            else (h.quantity if h and h.quantity else 1)
+        )
+        if not 1 <= n <= 100:
+            return finish("Choose a quantity between 1 and 100.", "clarify")
         cards = []
-        if t.startswith(("make it", "remove", "swap")) and "jain" not in t:
+        ordinal = next(
+            (
+                i
+                for i, w in enumerate(("first", "second", "third"), 1)
+                if w in t.split()
+            ),
+            h.ordinal if h else None,
+        )
+        edit = (
+            bool(
+                re.search(
+                    r"make (it|that)|change the quantity|remove|swap|replace|less spicy|cheaper",
+                    t,
+                )
+            )
+            or h
+            and h.tool == "update_cart"
+        )
+        if ordinal:
+            if ordinal > len(refs):
+                return finish("Which dish do you mean?", "clarify")
+            await call(
+                "add_to_cart", dish_id=refs[ordinal - 1], quantity=n, request_id=turn
+            )
+        elif edit and "jain" not in t:
             choices = [
                 k
                 for k in items
-                if any(w in t.split() for w in dishes[k]["name"].lower().split())
-            ] or list(items)
+                if set(t.split()) & set(dishes[k]["name"].lower().split())
+            ]
+            if "expensive" in t and items:
+                highest = max(dishes[k]["price"] for k in items)
+                choices = [k for k in items if dishes[k]["price"] == highest]
+            elif not choices:
+                choices = list(items) or refs[:1]
             if len(choices) != 1:
                 return finish("Which dish do you mean?", "clarify")
             k = choices[0]
-            if t.startswith("swap"):
-                cards = (
-                    await call(
-                        "search_restaurants", max_spice=dishes[k]["spice_level"] - 1
-                    )
-                )["matches"][:3]
+            if "remove" in t:
+                if k not in items:
+                    return finish("Which cart item should I remove?", "clarify")
+                await call(
+                    "update_cart", dish_id=k, quantity=0, expected_version=version
+                )
+                return finish("Removed " + dishes[k]["name"])
+            if re.search("swap|replace|less spicy|cheaper", t):
+                one = "replace one" in t
+                amount = 1 if one else items.get(k, 1)
+                remain = sum(dishes[j]["price"] * v for j, v in items.items()) - (
+                    amount * dishes[k]["price"] if k in items else 0
+                )
+                limit = (p["budget"] - remain) // amount
+                if "cheaper" in t:
+                    limit = min(limit, dishes[k]["price"] - 1)
+                options = await call(
+                    "search_restaurants",
+                    max_spice=dishes[k]["spice_level"] - 1 if "spicy" in t else 5,
+                    max_price=limit,
+                )
+                cards = [
+                    d
+                    for d in options["matches"]
+                    if d["id"] != k and d["id"] not in items
+                ][:3]
                 if not cards:
-                    return finish("No milder match available.", "blocked")
+                    return finish(
+                        "No suitable replacement fits the remaining budget.", "blocked"
+                    )
+                if k not in items or "similar" in t:
+                    return finish(
+                        "Here are alternatives. Choose one before changing the cart.",
+                        "recommend",
+                        cards,
+                    )
                 await call(
                     "update_cart",
                     dish_id=cards[0]["id"],
-                    quantity=items[k],
+                    quantity=amount,
                     replace_id=k,
+                    replace_one=one,
+                    expected_version=version,
                 )
-            elif t.startswith("remove"):
-                await call("update_cart", dish_id=k, quantity=0)
-                return finish("Removed " + dishes[k]["name"])
-            elif qty:
-                await call("update_cart", dish_id=k, quantity=n)
+            elif qty or h and h.quantity:
+                await call(
+                    "update_cart", dish_id=k, quantity=n, expected_version=version
+                )
             else:
                 return finish("What quantity would you like?", "clarify")
         elif "usual" in t:
@@ -178,26 +313,9 @@ async def converse(app, u, auth, text, queue=None):
                 return finish("Which dish would you like to repeat?", "clarify")
             d = past[0]["items"][0]
             await call("add_to_cart", dish_id=d["id"], quantity=d["quantity"])
-        elif t != "preview" and not (
+        elif action != "preview" and not (
             items and (t.startswith("keep ") or t.startswith("actually"))
         ):
-            h = await hint(text)
-            if h and h.tool == "view_cart":
-                snap = await call("view_cart")
-                return finish(
-                    f"Cart total ₹{snap['total']} • "
-                    + ", ".join(d["name"] for d in snap["items"])
-                )
-            if h and h.tool == "track_order":
-                order = await call("track_order")
-                return finish(order["status"])
-            if (
-                h
-                and not qty
-                and h.quantity > 1
-                and re.search(r"\b(order|add|get)\b", t)
-            ):
-                n = h.quantity
             words = set(re.findall("[a-z]+", t.replace("biryanis", "biryani")))
             terms = {
                 w
@@ -223,8 +341,25 @@ async def converse(app, u, auth, text, queue=None):
                 ),
                 "",
             )
-            if not query and not cuisine and h and not h.clarify:
-                query = h.query
+            if not query and not cuisine and h and h.tool != "clarify":
+                if any(
+                    h.query.lower() in d["name"].lower() for d in dishes.values()
+                ) or not (
+                    price
+                    or words.intersection(
+                        {
+                            "veg",
+                            "jain",
+                            "spicy",
+                            "vegetarian",
+                            "mild",
+                            "dinner",
+                            "lunch",
+                            "breakfast",
+                        }
+                    )
+                ):
+                    query = h.query
             if not (
                 query
                 or cuisine
@@ -250,24 +385,65 @@ async def converse(app, u, auth, text, queue=None):
                 "search_restaurants",
                 query=query,
                 cuisine=cuisine,
-                min_spice=4 if "spicy" in words else 1,
-                max_spice=2 if "mild" in words else 5,
+                min_spice=4 if "spicy" in words or h and h.spice == "spicy" else 1,
+                max_spice=2 if "mild" in words or h and h.spice == "mild" else 5,
                 max_price=p["budget"] // n,
                 max_eta=int(minutes[1]) if minutes else 9999,
             )
-            cards = result["matches"][:3]
+            matches = result["matches"]
+            if h and h.preference != "rating":
+                matches.sort(
+                    key=lambda d: d[
+                        {"cheaper": "price", "milder": "spice_level", "faster": "eta"}[
+                            h.preference
+                        ]
+                    ]
+                )
+            if "find" in words and "spicy" in words:
+                matches.sort(key=lambda d: d["price"])
+            cards = matches[:3]
             if not cards:
+                if "allergic" in words or set(query.split()) & {
+                    "prawn",
+                    "egg",
+                    "shrimp",
+                    "crab",
+                    "peanut",
+                }:
+                    return finish(
+                        "No eligible match. Your diet and allergy restrictions remain active.",
+                        "blocked",
+                    )
+                alt = (
+                    await call(
+                        "search_restaurants",
+                        max_price=p["budget"] // n,
+                        max_eta=p["max_eta"],
+                    )
+                )["matches"][:3]
+                if alt:
+                    return finish(
+                        "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added.",
+                        "alternative",
+                        alt,
+                    )
                 return finish(
-                    "No eligible match within your constraints and current opening hours.",
+                    f"No eligible match for {n} within ₹{p['budget']} in {p['city']}. Try fewer items or a different dish.",
                     "blocked",
                 )
-            if n == 1 and not words.intersection({"order", "get", "add", "buy"}):
+            if (
+                n == 1
+                and not words.intersection({"order", "get", "add", "buy"})
+                and not (h and h.tool == "add_to_cart")
+            ):
                 return finish(
                     "These match your profile. Choose a dish to add it.",
                     "recommend",
                     cards,
                 )
-            await call("add_to_cart", dish_id=cards[0]["id"], quantity=n)
+            await call(
+                "add_to_cart", dish_id=cards[0]["id"], quantity=n, request_id=turn
+            )
         v = await call("preview_order")
         return finish(
             ", ".join(str(x["quantity"]) + " × " + x["name"] for x in v["items"])
@@ -290,8 +466,13 @@ async def converse(app, u, auth, text, queue=None):
                     trace.append(
                         dict(
                             tool=name,
+                            transport="https"
+                            if os.getenv("VERCEL_ENV") == "production"
+                            else "asgi",
                             inputs={
-                                k: v for k, v in args.items() if k != "confirmation_id"
+                                k: v
+                                for k, v in args.items()
+                                if k not in ("confirmation_id", "request_id")
                             },
                             ms=round((time.monotonic() - start) * 1000),
                             result="ok" if data.get("ok") else "blocked",
