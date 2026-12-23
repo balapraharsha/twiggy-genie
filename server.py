@@ -9,12 +9,19 @@ from pydantic import create_model
 from core import *
 
 key = os.getenv("JWT_SECRET")
+if os.getenv("VERCEL") and (not key or len(key) < 32):
+    raise RuntimeError("Configure JWT_SECRET")
 if not key:
     if not Path(".key").exists():
         Path(".key").write_text(uid() + uid())
     key = Path(".key").read_text()
 hasher = argon2.PasswordHasher()
-hosts = ["localhost:*", "127.0.0.1:*", os.getenv("PUBLIC_HOST", "localhost")]
+hosts = [
+    "localhost:*",
+    "127.0.0.1:*",
+    os.getenv("VERCEL_URL", "localhost"),
+    os.getenv("PUBLIC_HOST", os.getenv("VERCEL_PROJECT_PRODUCTION_URL", "localhost")),
+]
 sdk = FastMCP(
     "Twiggy",
     stateless_http=True,
@@ -51,7 +58,7 @@ async def problem(req, e):
 @app.middleware("http")
 async def auth(req: Request, next):
     path = req.url.path
-    if path in ["/api/login", "/api/signup", "/api/eval/token", "/api/chat"]:
+    if path in ["/api/login", "/api/signup", "/api/eval/token"]:
         bucket = (req.client.host, path, int(time.time() / 60))
         limits[bucket] += 1
         if limits[bucket] > (180 if path == "/api/eval/token" else 40):
@@ -76,6 +83,11 @@ async def auth(req: Request, next):
             return JSONResponse(
                 {"detail": "Sign in again"}, 401, headers={"WWW-Authenticate": "Bearer"}
             )
+    if path in ("/api/chat", "/api/stream"):
+        bucket = (req.state.uid, "chat", int(time.time() / 60))
+        limits[bucket] += 1
+        if limits[bucket] > 40:
+            return JSONResponse({"detail": "Slow down"}, 429)
     rid = uid()
     response = await next(req)
     response.headers["X-Request-ID"] = rid

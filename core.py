@@ -7,6 +7,8 @@ import sqlalchemy as s
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Literal
 
+if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
+    raise RuntimeError("Configure persistent DATABASE_URL")
 db = s.create_engine(
     os.getenv("DATABASE_URL", "sqlite:///twiggy.db").replace(
         "postgresql://", "postgresql+psycopg://"
@@ -46,9 +48,6 @@ if db.dialect.name == "sqlite":
         conn.execute("PRAGMA foreign_keys=ON")
 
 
-meta.create_all(db)
-
-
 def load(name):
     return json.loads(
         Path("data/twiggy_genie_v1/" + name + ".json").read_text(encoding="utf8")
@@ -56,6 +55,9 @@ def load(name):
 
 
 with db.begin() as c:
+    if db.dialect.name == "postgresql":
+        c.execute(s.text("select pg_advisory_xact_lock(82573432)"))
+    meta.create_all(c)
     if not c.scalar(s.select(R.c.id).limit(1)):
         c.execute(R.insert(), [dict(id=r["id"], info=r) for r in load("restaurants")])
         c.execute(
