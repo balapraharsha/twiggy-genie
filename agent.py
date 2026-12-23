@@ -10,6 +10,10 @@ class Turn(BaseModel):
 class Hint(BaseModel):
     query: str = Field(max_length=70)
     clarify: bool
+    tool: Literal["search_restaurants", "view_cart", "track_order", "clarify"] = (
+        "search_restaurants"
+    )
+    quantity: int = Field(default=1, ge=1, le=100)
 
 
 async def hint(text):
@@ -29,7 +33,7 @@ async def hint(text):
                         messages=[
                             dict(
                                 role="system",
-                                content="Extract food search as JSON with query (short English dish or cuisine, empty for general search), clarify (boolean for ambiguous requests).",
+                                content="Extract food search as JSON with query (short English dish or cuisine, empty for general search), clarify (boolean for ambiguous requests), quantity (integer, default 1), tool (search_restaurants, view_cart, track_order or clarify). Never attempt to check out.",
                             ),
                             dict(role="user", content=text),
                         ],
@@ -52,6 +56,18 @@ class Block(Exception):
 async def converse(app, u, auth, text, queue=None):
     trace = []
     t = text.strip().lower()
+    t = re.sub(r"(\d+)\s*ke andar", r"under \1", t)
+    t = re.sub(r"(\w+)\s+nahi(?: hona chahiye)?", r"no \1", t)
+    t = (
+        t.replace("teekha", "spicy")
+        .replace("mangao", "order")
+        .replace("bina ", "without ")
+    )
+    t = re.sub(
+        r"\b(groundnuts?|peanuts?|tree nuts?|nuts|eggs?|dairy|gluten|milk|shellfish|soy)\s+allergy",
+        r"avoid \1",
+        t,
+    )
     with locked(u) as (_, st):
         pending = st.pop("approval", None)
         items = st["items"]
@@ -69,7 +85,7 @@ async def converse(app, u, auth, text, queue=None):
         ]:
             if re.search(r"\b" + word + r"\b", t):
                 rules["diet"] = diet
-        for a, names in aliases.items():
+        for a, names in {**aliases, "nuts": ["nut"]}.items():
             if any(
                 re.search(
                     r"(?:no |without |allergic to |avoid )"
@@ -166,6 +182,22 @@ async def converse(app, u, auth, text, queue=None):
             items and (t.startswith("keep ") or t.startswith("actually"))
         ):
             h = await hint(text)
+            if h and h.tool == "view_cart":
+                snap = await call("view_cart")
+                return finish(
+                    f"Cart total ₹{snap['total']} • "
+                    + ", ".join(d["name"] for d in snap["items"])
+                )
+            if h and h.tool == "track_order":
+                order = await call("track_order")
+                return finish(order["status"])
+            if (
+                h
+                and not qty
+                and h.quantity > 1
+                and re.search(r"\b(order|add|get)\b", t)
+            ):
+                n = h.quantity
             words = set(re.findall("[a-z]+", t.replace("biryanis", "biryani")))
             terms = {
                 w

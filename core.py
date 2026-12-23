@@ -12,7 +12,8 @@ if os.getenv("VERCEL") and not os.getenv("DATABASE_URL"):
 db = s.create_engine(
     os.getenv("DATABASE_URL", "sqlite:///twiggy.db").replace(
         "postgresql://", "postgresql+psycopg://"
-    )
+    ),
+    pool_pre_ping=True,
 )
 meta = s.MetaData()
 C = s.Column

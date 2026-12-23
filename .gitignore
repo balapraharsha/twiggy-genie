@@ -12,3 +12,4 @@ data*
 .vercel
 .env*
 release/
+!.env.example

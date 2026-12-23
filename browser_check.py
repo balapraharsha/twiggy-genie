@@ -26,7 +26,7 @@ try:
         browser = pw.chromium.launch(channel="chrome")
         page = browser.new_page()
         page.set_default_timeout(25000)
-        page.on("response",lambda r:print(r.status,r.url.split("?")[0],flush=True))
+        page.on("response", lambda r: print(r.status, r.url.split("?")[0], flush=True))
         page.on("pageerror", lambda e: print(e))
         page.goto(base)
         page.get_by_text("Create account", exact=True).first.click()
@@ -37,12 +37,12 @@ try:
             address="Centre",
         ).items():
             page.fill("#" + field, value)
-        page.select_option("#city","Bengaluru")
+        page.select_option("#city", "Bengaluru")
         page.click("#authForm button.hot")
 
         def send(t):
             page.fill("#promptBox", t)
-            page.click("#compose button")
+            page.click("#compose button.hot")
 
         send("order something vegetarian under 500")
         page.get_by_text("Confirm order", exact=True).wait_for()

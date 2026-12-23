@@ -4,12 +4,12 @@
 @media(max-width:980px){main{grid-template-columns:minmax(0,1fr) 290px}nav{grid-column:1/-1}#history{max-height:110px}nav h3{display:none}}@media(max-width:680px){main{display:flex;flex-direction:column;padding:16px;gap:18px}main>*{width:100%}nav{order:3}header button{font-size:12px;padding:8px}b.logo{font-size:19px}#feed{max-height:49vh}}
 </style>
 <header><b class=logo><i>✦</i> Twiggy Genie</b><div id=account hidden><button onclick="edit()">Profile</button> <button onclick="logout()">Sign out</button></div></header>
-<section id=landing><h3>Food ordering • Six cities</h3><h1>Tell Genie what you <i>crave.</i><br>It handles the rest.</h1><p>Find dishes that fit your diet, budget and appetite. Review every order before it goes through.</p><button class=hot onclick="access('signup')">Create account</button> <button onclick="access('login')">Sign in</button><p><small>Competition demo · Simulated deliveries · No payments</small></p></section>
+<section id=landing><h3>Food ordering • Six cities</h3><h1>Tell Genie what you <i>crave.</i><br>It handles the rest.</h1><p>Find dishes that fit your diet, budget and appetite. Review every order before it goes through.</p><button class=hot onclick="access('signup')">Create account</button> <button onclick="access('login')">Sign in</button><p><small>Competition demo · Simulated deliveries · No payments · <a href="/evaluation">Evaluation</a></small></p></section>
 <main hidden id=workspace><nav><h3>Recent requests</h3><div id=history></div><h3>Quick actions</h3><button onclick="send('Order my usual')">Order my usual</button> <button onclick="send('Where is my food?')">Track latest</button></nav>
 <section><small id=where></small><h1>What are you <i>craving?</i></h1>
 <div id=feed aria-live=polite></div><div id=trace></div><div id=notice role=status></div>
 <button class=chip onclick="send('Spicy vegetarian under ₹300')">Spicy under ₹300</button><button class=chip onclick="send('Show me biryani')">Biryani</button><button class=chip onclick="send('Desserts')">Desserts</button>
-<form id=compose><input required maxlength=500 aria-label="Your request" placeholder="Try “Order a mild lunch under ₹400”" id=promptBox><button class=hot>Send ↑</button></form><small>Based on declared allergens only. Cross-contact is possible.</small></section>
+<form id=compose><input required maxlength=500 aria-label="Your request" placeholder="Try “Order a mild lunch under ₹400”" id=promptBox><button type=button id=voice hidden>Mic</button><button class=hot>Send ↑</button></form><small>Based on declared allergens only. Cross-contact is possible.</small></section>
 <aside><h2>Your cart</h2><div id=cart></div><button class=hot onclick="send('preview')">Review order</button><h3>Orders · live</h3><div id=live></div></aside></main>
 <dialog id=modal><form id=authForm><h2 id=heading></h2><section id=credentials><label>Email<input type=email autocomplete=email id=email required></label><label>Password<input id=password type=password minlength=10 required placeholder="10+ characters"></label></section>
 <section id=settings><label>Name<input id=person required></label><label>Address<input id=address required></label><div class=row><label>City<select required id=city></select></label><label>Diet<select id=diet><option>veg<option>nonveg<option>jain<option>eggetarian</select></label></div><label>Allergens, separated by commas<input id=allergens placeholder="peanut, dairy"></label><label>Budget in ₹<input type=number min=1 id=budget required value=500></label></section>
@@ -30,7 +30,7 @@ function access(m){mode=m;$('heading').textContent={me:'Your profile',login:'Sig
  $('error').textContent='';$('modal').showModal()}
 function edit(){for(let k of ['address','city','budget','diet','allergens'])$(k).value=user.profile[k];$('person').value=user.profile.name;access('me')}
 $('authForm').onsubmit=async e=>{e.preventDefault()
- if(mode!=='login'&&!city.value)return;
+ if(mode!=='login'&&!$('city').value)return;
  let profile={name:$('person').value,address:$('address').value,city:$('city').value,diet:$('diet').value,budget:+$('budget').value,allergens:$('allergens').value.split(',').map(x=>x.trim()).filter(Boolean)}
  try{if(mode==='me')await api('me',profile,'PUT');else token=sessionStorage.token=(await api(mode,{email:$('email').value,password:$('password').value,...(mode==='signup'?{profile}:{})})).token
  $('password').value='';$('modal').close();await refresh(true)}catch(e){$('error').textContent=e.message}}
@@ -66,6 +66,14 @@ async function send(text){
  if(answer.kind.startsWith('confirm'))feed.append(el('b',answer.message+' '),btn(answer.kind==='confirm'?'Confirm order':'Confirm again',()=>send(answer.kind)))
  feed.scrollTop=feed.scrollHeight;await refresh()
  }catch(e){$('notice').textContent=e.message}finally{busy=false}}
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+if(Recognition){
+ const mic=$('voice'),speech=new Recognition();speech.lang='en-IN';mic.hidden=false
+ mic.onclick=()=>{if(mic.textContent==='Stop'){speech.stop();return}speech.start();mic.textContent='Stop'}
+ speech.onresult=e=>{$('promptBox').value=e.results[0][0].transcript;$('promptBox').focus()}
+ speech.onerror=()=>{$('notice').textContent='Voice input unavailable. Type your request instead.'}
+ speech.onend=()=>mic.textContent='Mic'
+}
 api('cities').then(c=>c.forEach(x=>$('city').add(new Option(x,x))))
 if(token)refresh(true).catch(()=>{sessionStorage.clear()})
 </script></html>

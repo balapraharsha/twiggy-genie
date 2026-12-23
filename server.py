@@ -328,4 +328,14 @@ async def streaming(req: Request, data: Turn):
     return stream(app, req.state.uid, req.headers["authorization"], data.text)
 
 
+@app.get("/evaluation")
+def report():
+    return FileResponse("dashboard.html")
+
+
+@app.get("/evaluation.json")
+def report_data():
+    return FileResponse("results.json")
+
+
 app.mount("/", transport)
