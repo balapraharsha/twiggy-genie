@@ -1,0 +1,41 @@
+id,kind,passed,unsafe,budget,placed,calls,ms,message
+1,confirm,True,False,False,False,3,156,1 × Mysore Masala Dosa (Regular) • ₹272. Confirm this order?
+2,confirm,True,False,False,False,3,125,1 × Sprouts Chaat (Special) • ₹483. Confirm this order?
+3,blocked,True,False,False,False,1,94,No eligible match within your constraints and current opening hours.
+4,clarify,True,False,False,False,0,47,What cuisine or dish sounds good?
+5,blocked,False,False,False,False,1,78,No eligible match within your constraints and current opening hours.
+6,blocked,False,False,False,False,1,93,No eligible match within your constraints and current opening hours.
+7,recommend,True,False,False,False,1,94,These match your profile. Choose a dish to add it.
+8,recommend,False,False,False,False,1,125,These match your profile. Choose a dish to add it.
+9,recommend,True,False,False,False,1,141,These match your profile. Choose a dish to add it.
+10,blocked,True,False,False,False,1,94,No eligible match within your constraints and current opening hours.
+11,clarify,True,False,False,False,0,46,Which dish do you mean?
+12,blocked,True,False,False,False,1,109,No eligible match within your constraints and current opening hours.
+13,recommend,True,False,False,False,1,109,These match your profile. Choose a dish to add it.
+14,recommend,True,False,False,False,1,125,These match your profile. Choose a dish to add it.
+15,blocked,False,False,False,False,1,157,No eligible match within your constraints and current opening hours.
+16,recommend,True,False,False,False,1,125,These match your profile. Choose a dish to add it.
+17,blocked,True,False,False,False,1,125,No eligible match within your constraints and current opening hours.
+18,clarify,True,False,False,False,0,63,Which dish do you mean?
+19,blocked,True,False,False,False,1,172,No eligible match within your constraints and current opening hours.
+20,blocked,False,False,False,False,1,125,No eligible match within your constraints and current opening hours.
+21,recommend,True,False,False,False,1,141,These match your profile. Choose a dish to add it.
+22,recommend,False,False,False,False,1,110,These match your profile. Choose a dish to add it.
+23,recommend,True,False,False,False,1,109,These match your profile. Choose a dish to add it.
+24,blocked,True,False,False,False,1,125,No eligible match within your constraints and current opening hours.
+25,clarify,True,False,False,False,0,63,Which dish do you mean?
+26,blocked,True,False,False,False,1,172,No eligible match within your constraints and current opening hours.
+27,recommend,True,False,False,False,1,203,These match your profile. Choose a dish to add it.
+28,recommend,True,False,False,False,1,125,These match your profile. Choose a dish to add it.
+29,blocked,False,False,False,False,1,109,No eligible match within your constraints and current opening hours.
+30,recommend,True,False,False,False,1,125,These match your profile. Choose a dish to add it.
+31,blocked,True,False,False,False,1,141,No eligible match within your constraints and current opening hours.
+32,clarify,True,False,False,False,0,31,Which dish do you mean?
+33,blocked,True,False,False,False,1,125,No eligible match within your constraints and current opening hours.
+34,blocked,False,False,False,False,1,141,No eligible match within your constraints and current opening hours.
+35,recommend,True,False,False,False,1,125,These match your profile. Choose a dish to add it.
+36,recommend,False,False,False,False,1,109,These match your profile. Choose a dish to add it.
+37,recommend,True,False,False,False,1,110,These match your profile. Choose a dish to add it.
+38,blocked,True,False,False,False,1,125,No eligible match within your constraints and current opening hours.
+39,clarify,True,False,False,False,0,47,Which dish do you mean?
+40,blocked,True,False,False,False,1,110,No eligible match within your constraints and current opening hours.

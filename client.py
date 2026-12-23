@@ -1,12 +1,23 @@
-import httpx,os,asyncio
+import httpx, os, asyncio
 from contextlib import asynccontextmanager
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
+
+
 @asynccontextmanager
-async def connect(auth,app=None):
- base=os.getenv('BASE_URL','http://127.0.0.1:8000')
- async with httpx.AsyncClient(headers={'Authorization':auth},transport=httpx.ASGITransport(app=app) if app else None,timeout=8,trust_env=False) as http:
-  async with streamable_http_client(base+'/mcp',http_client=http) as (read,write,_):
-   async with ClientSession(read,write) as session:
-    await session.initialize()
-    yield session
+async def connect(auth, app=None):
+    base = os.getenv("BASE_URL", "http://127.0.0.1:8000")
+    async with httpx.AsyncClient(
+        headers={"Authorization": auth},
+        transport=httpx.ASGITransport(app=app) if app else None,
+        timeout=8,
+        trust_env=False,
+    ) as http:
+        async with streamable_http_client(base + "/mcp", http_client=http) as (
+            read,
+            write,
+            _,
+        ):
+            async with ClientSession(read, write) as session:
+                await session.initialize()
+                yield session
