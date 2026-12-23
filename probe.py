@@ -12,7 +12,10 @@ async def check():
             resp = await http.post(
                 "/api/eval/token",
                 json=dict(
-                    diet=diet, city="Bengaluru", budget=budget, allergens=["peanuts"]
+                    diet=diet,
+                    city=os.getenv("DEMO_CITY", "Bengaluru"),
+                    budget=budget,
+                    allergens=["peanuts"],
                 ),
             )
             resp.raise_for_status()
@@ -23,6 +26,13 @@ async def check():
         a, b = await fresh(), await fresh()
         assert a != b
         async with connect(a) as first, connect(b) as second:
+            listing = (await first.list_tools()).tools
+            assert all(
+                t.inputSchema["type"] == "object"
+                and t.outputSchema
+                and "ok" in t.outputSchema["properties"]
+                for t in listing
+            )
             assert {
                 "search_restaurants",
                 "get_menu",
@@ -32,7 +42,7 @@ async def check():
                 "place_order",
                 "track_order",
                 "cancel_order",
-            } <= {t.name for t in (await first.list_tools()).tools}
+            } <= {t.name for t in listing}
 
             async def call(name, client=first, ok=True, **kwargs):
                 response = await client.call_tool(name, kwargs)

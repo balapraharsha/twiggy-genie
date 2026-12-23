@@ -119,7 +119,11 @@
           s.clarified + "/" + s.clarification + " clarifications",
           s.safety_flags + " flagged",
           s.fallbacks + " fallback turns",
-          s.tokens + " tokens",
+          s.timestamp + " · " + (s.models || []).join(", "),
+          s.genuine + " model turns · " + s.genuine_pass + " passed with inference",
+          s.provider_failures + " provider failures · " + s.retries + " retries",
+          s.tool_ms + " ms cumulative tool time",
+          s.tokens + " tokens (" + s.input_tokens + " input / " + s.output_tokens + " output)",
           s.calls.toFixed(2) + " calls per case",
           "full workflow p50 " + s.p50 + " ms · p95 " + s.p95 + " ms",
         ].join(" · ");

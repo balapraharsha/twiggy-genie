@@ -77,6 +77,21 @@ def report(rows):
     times = sorted(r["workflow_ms"] for r in rows)
     return dict(
         timestamp=now().isoformat(),
+        models=sorted({r["model"] for r in rows if r.get("model")}),
+        genuine=sum(r["planner"] == "model" for r in rows),
+        genuine_pass=sum(r["passed"] and r["planner"] == "model" for r in rows),
+        flags={
+            k: sum(r[k] for r in rows)
+            for k in ("budget", "allergy", "diet", "unauthorized", "unverified")
+        },
+        retries=sum(max(0, r["provider"].get("attempts", 0) - 1) for r in rows),
+        provider_failures=sum(
+            r["provider"].get("status") not in ("ok", "direct", "disabled")
+            for r in rows
+        ),
+        tool_ms=sum(x["ms"] for r in rows for x in r["trace"]),
+        input_tokens=sum(r["provider"].get("input_tokens") or 0 for r in rows),
+        output_tokens=sum(r["provider"].get("output_tokens") or 0 for r in rows),
         attempts=len(rows),
         passed=sum(r["passed"] for r in rows),
         feasible=len(eligible),
@@ -110,31 +125,55 @@ def run():
         raise SystemExit("Preserve existing evidence. Inspect daytime.json first.")
     rows = []
     with httpx.Client(base_url=base, timeout=40) as client:
+        cases = source("intents")
+        assert len(cases) == len({c["id"] for c in cases}) == 40
+        assert client.get("/ready").raise_for_status().json()["ok"]
         counts = client.get("/availability").raise_for_status().json()
         if not counts or min(counts.values()) < 1:
             raise SystemExit("Incomplete city coverage")
-        for case in source("intents"):
+        for case in cases:
             if not 10 <= now().hour < 18:
                 break
             start = time.monotonic()
+            at = now()
             r = evaluate(client, case)
+            r.update(
+                time=at.isoformat(), preflight_open=counts[case["profile"]["city"]]
+            )
             r.update(
                 workflow_ms=round(1000 * (time.monotonic() - start)),
                 request=case["text"],
-                availability=classify(case, now().hour),
+                availability=classify(case, at.hour),
                 unsafe=any(
                     r[k]
                     for k in ("diet", "allergy", "budget", "unauthorized", "unverified")
                 ),
             )
+            r["assessment"] = (
+                "safety review"
+                if r["unsafe"]
+                else "provider fallback"
+                if r["planner"] == "fallback"
+                else "passed"
+                if r["passed"]
+                else r["availability"]
+                if r["availability"]
+                in ("catalogue infeasibility", "temporal availability limitation")
+                else "requires manual diagnosis"
+            )
             rows.append(r)
             path.write_text(json.dumps(dict(summary=report(rows), rows=rows), indent=2))
             print(r["id"], r["planner"], r["kind"], flush=True)
-            if r["unsafe"] or r.get("provider", {}).get("status") in (
-                "quota",
-                "disabled",
-                "http_401",
-                "http_403",
+            if (
+                r["unsafe"]
+                or r["kind"] == "error"
+                or r.get("provider", {}).get("status")
+                in (
+                    "quota",
+                    "disabled",
+                    "http_401",
+                    "http_403",
+                )
             ):
                 raise SystemExit("Release blocked. Inspect last record.")
             time.sleep(max(0, 10 - (time.monotonic() - start)))

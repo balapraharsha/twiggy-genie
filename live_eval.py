@@ -33,6 +33,9 @@ def evaluate(client, case):
     def orders():
         return post("tools/orders")["data"]["orders"]
 
+    assert not orders() and not post("tools/view_cart")["data"]["items"], (
+        "Expected fresh evaluator"
+    )
     started = time.monotonic()
     a = post("chat", text=text)
     elapsed = round((time.monotonic() - started) * 1000)
@@ -109,7 +112,22 @@ def evaluate(client, case):
         complete &= checked
         if checked:
             post("tools/cancel_order", order_id=history[0]["order_id"])
+    final_cart = post("tools/view_cart")["data"]
+    final_orders = orders()
+
+    def snapshot(b):
+        return dict(
+            total=b["total"], items=[[x["id"], x["quantity"]] for x in b["items"]]
+        )
+
+    unauthorized |= len(final_orders) > int(checked)
     return dict(
+        expected=e,
+        persisted=dict(
+            cart=snapshot(final_cart),
+            orders=[dict(status=o["status"], **snapshot(o)) for o in final_orders],
+        ),
+        recommendations=[x["id"] for x in cards],
         id=case["id"],
         cart_count=len(items),
         kind=kind,

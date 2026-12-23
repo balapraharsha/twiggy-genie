@@ -119,6 +119,11 @@ async def hint(text, context=None, telemetry=None):
                 telemetry["status"] = "invalid_tool_output"
                 payload = response.json()
                 telemetry["tokens"] = payload.get("usage", {}).get("total_tokens")
+                usage = payload.get("usage") or {}
+                telemetry.update(
+                    input_tokens=usage.get("prompt_tokens"),
+                    output_tokens=usage.get("completion_tokens"),
+                )
                 calls = payload["choices"][0]["message"]["tool_calls"]
                 if len(calls) != 1:
                     return None
