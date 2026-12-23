@@ -7,8 +7,12 @@ if "BASE_URL" not in os.environ:
     import sys
 
     process = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "server:app", "--port", "8111"],
-        env=dict(os.environ, DATABASE_URL="sqlite:///" + tempfile.mktemp(suffix=".db")),
+        [sys._base_executable, "-m", "uvicorn", "server:app", "--port", "8111"],
+        env=dict(
+            os.environ,
+            PYTHONPATH=os.pathsep.join(sys.path),
+            DATABASE_URL="sqlite:///" + tempfile.mktemp(suffix=".db"),
+        ),
     )
 try:
     for _ in range(30):

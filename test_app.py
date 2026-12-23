@@ -1,6 +1,8 @@
 import asyncio, os, tempfile
 
-os.environ["DATABASE_URL"] = "sqlite:///" + tempfile.mktemp(suffix=".db")
+os.environ["DATABASE_URL"] = os.getenv("TEST_DB") or "sqlite:///" + tempfile.mktemp(
+    suffix=".db"
+)
 from server import *
 from client import connect
 from fastapi.testclient import TestClient

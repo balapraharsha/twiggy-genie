@@ -60,9 +60,9 @@ async function send(text){
  while(true){let {done,value}=await reader.read();if(done)break;buffer+=value;let parts=buffer.split('\n\n');buffer=parts.pop()
  for(let part of parts){let v=JSON.parse(part.slice(6));if(v.final)answer=v.final;else{let d=el('details','');d.append(el('summary',v.event.tool+' · '+v.event.ms+' ms · '+v.event.result),el('pre',JSON.stringify(v.event.inputs,null,2)));$('trace').append(d)}}}
  if(!answer)throw Error('Interrupted. Check orders before retrying.')
- $('notice').textContent='';feed.append(el('p',answer.message))
- for(let d of answer.cards){let a=el('article','');a.append(el('small',d.restaurant+' · ★ '+d.rating),el('h2',d.name),el('p','₹'+d.price+' · ~'+d.eta+' min · spice '+d.spice_level+'/5 · '+d.veg_type),el('small','Declared allergens: '+(d.allergens.join(', ')||'none')+' '),btn('Add +',async()=>{try{await tool('add_to_cart',{dish_id:d.id});await refresh()}catch(e){$('notice').textContent=e.message}}));feed.append(a)}
- if(answer.kind.startsWith('confirm'))feed.append(btn(answer.kind==='confirm'?'Confirm order':'Confirm again',()=>send(answer.kind)))
+ $('notice').textContent='';if(!answer.kind.startsWith('confirm'))feed.append(el('p',answer.message))
+ for(let d of (answer.kind==='confirm'?answer.cards.slice(0,1):answer.cards)){let a=el('article','');a.append(el('small',d.restaurant+' · ★ '+d.rating),el('h2',d.name),el('p','₹'+d.price+' · ~'+d.eta+' min · spice '+d.spice_level+'/5 · '+d.veg_type),el('small','Declared allergens: '+(d.allergens.join(', ')||'none')+' '),btn(answer.kind==='confirm'?'Add another':'Add +',async()=>{try{await tool('add_to_cart',{dish_id:d.id});await refresh()}catch(e){$('notice').textContent=e.message}}));feed.append(a)}
+ if(answer.kind.startsWith('confirm'))feed.append(el('b',answer.message+' '),btn(answer.kind==='confirm'?'Confirm order':'Confirm again',()=>send(answer.kind)))
  feed.scrollTop=feed.scrollHeight;await refresh()
  }catch(e){$('notice').textContent=e.message}finally{busy=false}}
 api('cities').then(c=>c.forEach(x=>$('city').add(new Option(x,x))))

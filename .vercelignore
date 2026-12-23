@@ -13,3 +13,4 @@ __pycache__
 test_app.py
 evaluate.py
 *.png
+postgres_check.py
