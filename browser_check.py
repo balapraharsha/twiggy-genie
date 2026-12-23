@@ -25,7 +25,8 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome")
         page = browser.new_page()
-        page.set_default_timeout(8000)
+        page.set_default_timeout(25000)
+        page.on("response",lambda r:print(r.status,r.url.split("?")[0],flush=True))
         page.on("pageerror", lambda e: print(e))
         page.goto(base)
         page.get_by_text("Create account", exact=True).first.click()
@@ -36,6 +37,7 @@ try:
             address="Centre",
         ).items():
             page.fill("#" + field, value)
+        page.select_option("#city","Bengaluru")
         page.click("#authForm button.hot")
 
         def send(t):

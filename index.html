@@ -12,7 +12,7 @@
 <form id=compose><input required maxlength=500 aria-label="Your request" placeholder="Try “Order a mild lunch under ₹400”" id=promptBox><button class=hot>Send ↑</button></form><small>Based on declared allergens only. Cross-contact is possible.</small></section>
 <aside><h2>Your cart</h2><div id=cart></div><button class=hot onclick="send('preview')">Review order</button><h3>Orders · live</h3><div id=live></div></aside></main>
 <dialog id=modal><form id=authForm><h2 id=heading></h2><section id=credentials><label>Email<input type=email autocomplete=email id=email required></label><label>Password<input id=password type=password minlength=10 required placeholder="10+ characters"></label></section>
-<section id=settings><label>Name<input id=person required></label><label>Address<input id=address required></label><div class=row><label>City<select id=city></select></label><label>Diet<select id=diet><option>veg<option>nonveg<option>jain<option>eggetarian</select></label></div><label>Allergens, separated by commas<input id=allergens placeholder="peanut, dairy"></label><label>Budget in ₹<input type=number min=1 id=budget required value=500></label></section>
+<section id=settings><label>Name<input id=person required></label><label>Address<input id=address required></label><div class=row><label>City<select required id=city></select></label><label>Diet<select id=diet><option>veg<option>nonveg<option>jain<option>eggetarian</select></label></div><label>Allergens, separated by commas<input id=allergens placeholder="peanut, dairy"></label><label>Budget in ₹<input type=number min=1 id=budget required value=500></label></section>
 <div id=error role=alert></div><button class=hot>Continue</button><button type=button onclick="modal.close()">Back</button></form></dialog>
 <script>
 const $=id=>document.getElementById(id), el=(tag,text,cls='')=>{let x=document.createElement(tag);x.textContent=text;x.className=cls;return x},btn=(text,fn)=>{let b=el('button',text);b.onclick=fn;return b}
@@ -30,6 +30,7 @@ function access(m){mode=m;$('heading').textContent={me:'Your profile',login:'Sig
  $('error').textContent='';$('modal').showModal()}
 function edit(){for(let k of ['address','city','budget','diet','allergens'])$(k).value=user.profile[k];$('person').value=user.profile.name;access('me')}
 $('authForm').onsubmit=async e=>{e.preventDefault()
+ if(mode!=='login'&&!city.value)return;
  let profile={name:$('person').value,address:$('address').value,city:$('city').value,diet:$('diet').value,budget:+$('budget').value,allergens:$('allergens').value.split(',').map(x=>x.trim()).filter(Boolean)}
  try{if(mode==='me')await api('me',profile,'PUT');else token=sessionStorage.token=(await api(mode,{email:$('email').value,password:$('password').value,...(mode==='signup'?{profile}:{})})).token
  $('password').value='';$('modal').close();await refresh(true)}catch(e){$('error').textContent=e.message}}

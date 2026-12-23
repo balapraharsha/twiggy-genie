@@ -1,0 +1,7 @@
+$ErrorActionPreference = 'Stop'
+$stage = Join-Path $PSScriptRoot 'release'
+New-Item -ItemType Directory -Force "$stage/.vercel","$stage/data/twiggy_genie_v1" | Out-Null
+Copy-Item -LiteralPath .vercel/project.json -Destination "$stage/.vercel"
+Copy-Item -LiteralPath app.py,agent.py,client.py,core.py,server.py,stream.py,index.html,pyproject.toml -Destination $stage
+Copy-Item -LiteralPath data/twiggy_genie_v1/dishes.json,data/twiggy_genie_v1/restaurants.json -Destination "$stage/data/twiggy_genie_v1"
+npx.cmd --yes vercel deploy --cwd $stage --prod --yes
