@@ -1,0 +1,134 @@
+[
+  {
+    "case": "Anonymous groups denied",
+    "passed": true
+  },
+  {
+    "case": "Invalid invitation denied",
+    "passed": true
+  },
+  {
+    "case": "Host cannot share twice",
+    "passed": true
+  },
+  {
+    "case": "Empty group cannot preview",
+    "passed": true
+  },
+  {
+    "case": "Empty guest cart refused",
+    "passed": true
+  },
+  {
+    "case": "Caller cannot override host",
+    "passed": true
+  },
+  {
+    "case": "Different delivery city blocked",
+    "passed": true
+  },
+  {
+    "case": "Jain, no milk, no peanut candidates",
+    "passed": true
+  },
+  {
+    "case": "Guest must explicitly share",
+    "passed": true
+  },
+  {
+    "case": "Guest joins with cart",
+    "passed": true
+  },
+  {
+    "case": "Guest cannot inspect other carts",
+    "passed": true
+  },
+  {
+    "case": "Host's personal cart stays separate",
+    "passed": true
+  },
+  {
+    "case": "Exact shared total",
+    "passed": true
+  },
+  {
+    "case": "Guest cannot use host preview",
+    "passed": true
+  },
+  {
+    "case": "Guest cannot close group",
+    "passed": true
+  },
+  {
+    "case": "Guest cannot mint preview",
+    "passed": true
+  },
+  {
+    "case": "Unknown approval denied",
+    "passed": true
+  },
+  {
+    "case": "Edited cart voids approval",
+    "passed": true
+  },
+  {
+    "case": "Edit requires re-sharing",
+    "passed": true
+  },
+  {
+    "case": "Withdrawal revokes approval",
+    "passed": true
+  },
+  {
+    "case": "Withdrawal preserves guest items",
+    "passed": true
+  },
+  {
+    "case": "No order on rejection",
+    "passed": true
+  },
+  {
+    "case": "Second preview supersedes first",
+    "passed": true
+  },
+  {
+    "case": "Single winner on racing approvals",
+    "passed": true
+  },
+  {
+    "case": "One persisted group order",
+    "passed": true
+  },
+  {
+    "case": "Aggregate exact after edit",
+    "passed": true
+  },
+  {
+    "case": "Guest cannot access host order",
+    "passed": true
+  },
+  {
+    "case": "Guest has no duplicate order",
+    "passed": true
+  },
+  {
+    "case": "Guest cart cleared once",
+    "passed": true
+  },
+  {
+    "case": "Invite consumed",
+    "passed": true
+  },
+  {
+    "case": "Approval replay refused",
+    "passed": true
+  },
+  {
+    "case": "Host can cancel",
+    "passed": true
+  },
+  {
+    "case": "Host revocation effective",
+    "passed": true
+  }
+]

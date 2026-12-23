@@ -5,6 +5,7 @@ from client import connect
 
 class Turn(BaseModel):
     text: str = Field(min_length=1, max_length=500)
+    review: str | None = Field(None, max_length=64)
 
 
 from planner import hint
@@ -14,7 +15,44 @@ class Block(Exception):
     pass
 
 
-async def converse(app, u, auth, text, queue=None):
+_weather = {}
+
+
+async def weather(city):
+    current = _weather.get(city)
+    if current and time.time() - current[0] < 900:
+        return current[1]
+    try:
+        async with httpx.AsyncClient(timeout=1.8) as session:
+            place = centres[city]
+            reply = await session.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params=dict(
+                    latitude=round(place["lat"], 2),
+                    longitude=round(place["lng"], 2),
+                    current="temperature_2m,precipitation",
+                ),
+            )
+            sample = reply.raise_for_status().json()["current"]
+            temperature = float(sample["temperature_2m"])
+            rain = float(sample["precipitation"])
+            observed = (
+                datetime.fromisoformat(sample["time"])
+                .replace(tzinfo=ZoneInfo("UTC"))
+                .timestamp()
+            )
+            if not -300 <= time.time() - observed <= 5400 or not (
+                -50 < temperature < 65 and 0 <= rain < 500
+            ):
+                return None
+            result = (temperature, rain)
+            _weather[city] = (time.time(), result)
+            return result
+    except (ValueError, KeyError, TypeError, httpx.HTTPError):
+        return None
+
+
+async def converse(app, u, auth, text, queue=None, review=None):
     trace = []
     mixed = bool(
         re.search(
@@ -82,6 +120,10 @@ async def converse(app, u, auth, text, queue=None):
             budget=policy(st)["budget"],
         )
         pending = st.pop("approval", None)
+        if decline:
+            st.pop("preview", None)
+        if review is not None and (not pending or pending.get("turn") != review):
+            pending = None
     if not (approval or decline or reject or compare or t == "preview"):
         try:
             intent = await asyncio.wait_for(hint(text, context, telemetry), 6)
@@ -101,7 +143,7 @@ async def converse(app, u, auth, text, queue=None):
         price = re.search(
             r"(?:under|below|within|budget|up to|less than|₹)\s*₹?\s*(\d+)", t
         )
-        if price:
+        if price and not decline:
             rules["budget"] = int(price[1])
         if decline or approval or reject:
             intent = None
@@ -176,13 +218,14 @@ async def converse(app, u, auth, text, queue=None):
                 and s1.get("preview", {}).get("confirmation_id")
                 == preview["confirmation_id"]
             ):
-                s1["approval"] = preview
+                s1["approval"] = dict(preview, turn=turn)
         return dict(
             message=msg,
             kind=kind,
             cards=cards or [],
             trace=trace,
             provider=telemetry,
+            review=turn if preview else None,
             model=intent.model if intent else None,
             tokens=intent.tokens if intent else None,
             planner="model"
@@ -448,7 +491,10 @@ async def converse(app, u, auth, text, queue=None):
                 ),
                 "",
             )
-            if not query and not cuisine and h and h.tool != "clarify":
+            climate = "weather" in words or "mausam" in words
+            if climate:
+                query = ""
+            if not climate and not query and not cuisine and h and h.tool != "clarify":
                 if any(
                     h.query.lower() in d["name"].lower() for d in dishes.values()
                 ) or not (
@@ -469,6 +515,7 @@ async def converse(app, u, auth, text, queue=None):
                     query = h.query
             if not (
                 query
+                or climate
                 or cuisine
                 or price
                 or words.intersection(
@@ -525,6 +572,21 @@ async def converse(app, u, auth, text, queue=None):
                 )
             if "find" in words and "spicy" in words:
                 matches.sort(key=lambda d: d["price"])
+            weather_note = ""
+            if climate and matches:
+                sample = await weather(p["city"])
+                weather_note = "Weather unavailable. Ranked by your preferences. "
+                if sample:
+                    temp, rain = sample
+                    tags = (
+                        ("sambar", "khichdi", "dosa", "biryani")
+                        if rain > 0 or temp < 22
+                        else ("salad", "fruit", "chaat", "sprouts")
+                    )
+                    matches.sort(
+                        key=lambda d: not any(w in d["name"].lower() for w in tags)
+                    )
+                    weather_note = f"{p['city']} · {temp:g} °C · {rain:g} mm precipitation (Open-Meteo). "
             cards = matches[:3]
             if not cards:
                 facts = result.get("coverage", {})
@@ -589,13 +651,13 @@ async def converse(app, u, auth, text, queue=None):
                     f"No eligible match for {n} within ₹{p['budget']} in {p['city']}. Try fewer items or a different dish.",
                     "blocked",
                 )
-            if (
+            if climate or (
                 n == 1
                 and not words.intersection({"order", "get", "add", "buy"})
                 and not (h and h.tool == "add_to_cart")
             ):
                 return finish(
-                    "These match your profile. Choose a dish to add it.",
+                    weather_note + "These match your profile. Choose a dish to add it.",
                     "recommend",
                     cards,
                 )

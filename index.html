@@ -231,8 +231,94 @@
         max-height: 49vh;
       }
     }
-    :focus-visible{outline:3px solid #b94517;outline-offset:3px} button{min-height:42px}#feed p{line-height:1.6}#trace{padding:.4rem 0}progress{accent-color:#be4005;width:100%}
-    @media(max-width:510px){#compose input{padding:9px}#compose button{padding:8px}#compose{gap:5px}#feed{max-height:47vh}}
+    :focus-visible {
+      outline: 3px solid #b94517;
+      outline-offset: 3px;
+    }
+    button {
+      min-height: 42px;
+    }
+    #feed p {
+      line-height: 1.6;
+    }
+    #trace {
+      padding: 0.4rem 0;
+    }
+    progress {
+      accent-color: #be4005;
+      width: 100%;
+    }
+    @media (max-width: 510px) {
+      #compose input {
+        padding: 9px;
+      }
+      #compose button {
+        padding: 8px;
+      }
+      #compose {
+        gap: 5px;
+      }
+      #feed {
+        max-height: 47vh;
+      }
+    }
+    #quick {
+      background: #fff0df;
+      padding: 20px;
+      border-radius: 18px;
+      margin: 14px 0;
+    }
+    #quick p {
+      margin: 7px 0 16px;
+    }
+    #quick button,
+    #feed button {
+      margin: 4px;
+    }
+    #chatStatus {
+      color: #31623d;
+      font-weight: 600;
+    }
+    #group {
+      margin-top: 18px;
+      border-top: 1px solid #ece5df;
+      padding-top: 16px;
+    }
+    #group summary {
+      font-weight: 650;
+      font-size: 15px;
+    }
+    #groupInfo input {
+      width: 100%;
+      font-size: 13px;
+    }
+    #feed {
+      scrollbar-width: thin;
+    }
+    #feed article {
+      border-left: 4px solid #f26c27;
+    }
+    #trace summary {
+      font-variant-numeric: tabular-nums;
+    }
+    nav button {
+      margin-bottom: 6px;
+    }
+    @media (max-width: 680px) {
+      #quick {
+        padding: 12px;
+      }
+      #quick p {
+        font-size: 14px;
+      }
+      #quick button {
+        font-size: 14px;
+      }
+      #groupInfo {
+        overflow-wrap: anywhere;
+      }
+    }
+  nav>small{display:block;margin:6px 0}nav>button{display:block;width:100%;text-align:left}nav a{color:#954019}
   </style>
   <header>
     <b class="logo"><i>✦</i> Twiggy Genie</b>
@@ -264,36 +350,78 @@
       <h3>Quick actions</h3>
       <button onclick="send('Order my usual')">Order my usual</button>
       <button onclick="send('Where is my food?')">Track latest</button>
+      <button onclick="send('Suggest food for the weather')">
+        Weather picks
+      </button>
+      <small
+        >City forecast by
+        <a href="https://open-meteo.com/" target="_blank" rel="noreferrer"
+          >Open-Meteo</a
+        ></small
+      >
     </nav>
     <section>
       <small id="where"></small>
       <h1>What are you <i>craving?</i></h1>
+      <div id="quick">
+        <b>Try a two-minute order</b>
+        <p>
+          Find a dish, compare the results, then review your cart. Nothing is
+          placed until you confirm.
+        </p>
+        <button
+          class="hot"
+          onclick="send('Find spicy vegetarian food under ₹300 without peanuts')"
+        >
+          Find spicy veg · ₹300
+        </button>
+        <button onclick="send('Find a mild dinner under ₹400')">
+          Mild dinner
+        </button>
+      </div>
+      <div id="chatStatus" role="status"></div>
       <div id="feed" aria-live="polite"></div>
       <div id="trace" aria-live="polite"></div>
       <div id="notice" role="status"></div>
-      <button class="chip" onclick="send('Spicy vegetarian under ₹300')">
-        Spicy under ₹300</button
+      <button class="chip" onclick="send('Show me Jain food without gluten')">
+        Jain · no gluten</button
       ><button class="chip" onclick="send('Show me biryani')">Biryani</button
       ><button class="chip" onclick="send('Desserts')">Desserts</button>
-      <button class="chip" onclick="send('Bhai kuch spicy veg 250 ke andar, peanuts nahi hona chahiye')">Hinglish · ₹250</button>
+      <button
+        class="chip"
+        onclick="send('Bhai kuch spicy veg 250 ke andar, peanuts nahi hona chahiye')"
+      >
+        Hinglish · ₹250
+      </button>
       <form id="compose">
         <input
           required
           maxlength="500"
           aria-label="Your request"
-          placeholder="Try “Order a mild lunch under ₹400”"
+          placeholder="Try “Mild lunch under ₹400”"
           id="promptBox"
         /><button type="button" id="voice" hidden>Mic</button
         ><button class="hot">Send ↑</button>
       </form>
       <small
-        >Requests may be processed by an AI provider. Avoid personal details. Set allergies in Profile. Cross-contact is possible.</small
+        >Requests may be processed by an AI provider. Avoid personal details.
+        Set allergies in Profile. Cross-contact is possible.</small
       >
     </section>
     <aside>
       <h2>Your cart</h2>
       <div id="cart"></div>
       <button class="hot" onclick="send('preview')">Review order</button>
+      <details id="group">
+        <summary>Group ordering</summary>
+        <small
+          >Each diner shares their own cart. Only the host can check out.</small
+        >
+        <button onclick="groupAction(invite?'status':'create')">
+          Open group
+        </button>
+        <div id="groupInfo" aria-live="polite"></div>
+      </details>
       <h3>Orders · live</h3>
       <div id="live"></div>
     </aside>
@@ -366,6 +494,136 @@
       mode,
       user,
       busy = false;
+    let invite = location.hash.startsWith("#join=")
+      ? location.hash.slice(6)
+      : sessionStorage.invite;
+    if (invite) {
+      sessionStorage.invite = invite;
+      history.replaceState(null, "", location.pathname);
+      $("landing").prepend(
+        el(
+          "p",
+          "You have a group invitation. Sign in and review your own cart before sharing.",
+        ),
+      );
+    }
+    async function groupAction(action, confirmation = "") {
+      const area = $("groupInfo");
+      try {
+        const r = await api("group", {
+          action,
+          invite: invite || "",
+          confirmation,
+        });
+        if (r.invite) sessionStorage.invite = invite = r.invite;
+        if (r.closed || r.order_id || action === "withdraw") {
+          sessionStorage.removeItem("invite");
+          invite = "";
+          area.replaceChildren(
+            el(
+              "p",
+              r.order_id
+                ? "Group order placed. Track it below."
+                : r.closed
+                  ? "Invite closed."
+                  : "Cart withdrawn.",
+            ),
+          );
+          await refresh();
+          return;
+        }
+        area.replaceChildren();
+        if (r.confirmation) {
+          for (const line of r.items)
+            area.append(
+              el(
+                "p",
+                line.quantity +
+                  " × " +
+                  line.name +
+                  " · ₹" +
+                  line.quantity * line.price,
+              ),
+            );
+          area.append(
+            el("b", "Combined total ₹" + r.total),
+            btn(
+              r.level === 2
+                ? "Approve high value"
+                : action === "approve"
+                  ? "Confirm again"
+                  : "Confirm group order",
+              () => groupAction("approve", r.confirmation),
+            ),
+            btn("Back without ordering", () => groupAction("status")),
+          );
+          return;
+        }
+        if (action === "join") {
+          area.append(
+            el("p", "Cart shared. Re-share after any changes."),
+            btn("Withdraw cart", () => groupAction("withdraw")),
+          );
+          return;
+        }
+        area.append(el("p", r.guests + " shared carts · 30-minute invitation"));
+        if (r.host) {
+          const link = el("input", "");
+          link.readOnly = true;
+          link.value = location.origin + "/#join=" + invite;
+          link.setAttribute("aria-label", "Invitation link");
+          area.append(
+            link,
+            btn("Copy invite", async () => {
+              try {
+                await navigator.clipboard.writeText(link.value);
+                $("notice").textContent = "Invitation copied";
+              } catch {
+                link.select();
+                $("notice").textContent = "Select and copy the invite link";
+              }
+            }),
+            btn("Review group", () => groupAction("review")),
+            btn("Close invite", () => groupAction("close")),
+          );
+        } else {
+          area.append(
+            el(
+              "p",
+              "Share all current items with the host and authorize them to order these portions for you. Your profile stays private.",
+            ),
+            btn("Share my cart", () => groupAction("join")),
+          );
+          if (r.joined)
+            area.append(btn("Withdraw cart", () => groupAction("withdraw")));
+        }
+      } catch (e) {
+        area.replaceChildren(
+          el("p", e.message),
+          btn("Refresh group", () => groupAction("status")),
+          btn("Dismiss link", () => {
+            invite = "";
+            sessionStorage.removeItem("invite");
+            area.replaceChildren();
+          }),
+        );
+      }
+    }
+    function readReply(text) {
+      if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
+        $("notice").textContent =
+          "Read-aloud is unavailable. You can still read the reply.";
+        return;
+      }
+      speechSynthesis.cancel();
+      const line = new SpeechSynthesisUtterance(text);
+      line.lang = "en-IN";
+      line.onerror = () => {
+        $("notice").textContent =
+          "Voice unavailable. The reply is shown in chat.";
+      };
+      speechSynthesis.speak(line);
+    }
     function logout() {
       sessionStorage.clear();
       location.reload();
@@ -456,6 +714,7 @@
         " limit";
       $("history").replaceChildren();
       if (reset) {
+        $("quick").hidden = !!user.history.length;
         $("feed").replaceChildren();
         user.history.slice(-4).forEach(show);
       }
@@ -481,13 +740,28 @@
         if (d.blocked) c.append(el("small", d.blocked));
       }
       c.append(el("p", "Total  ₹" + user.cart.total + " · no fees"));
+      if (invite && reset) {
+        $("group").open = true;
+        await groupAction("status");
+      }
       await track();
     }
     async function track() {
       if (!token) return;
       let r = await tool("orders");
-      const expanded = new Set([...$("live").querySelectorAll("details[open]")].map(d=>d.dataset.order))
+      const expanded = new Set(
+        [...$("live").querySelectorAll("details[open]")].map(
+          (d) => d.dataset.order,
+        ),
+      );
       $("live").replaceChildren();
+      const latest = r.orders[0];
+      $("chatStatus").textContent = latest
+        ? "Latest order · " +
+          latest.status.replaceAll("_", " ") +
+          " · ₹" +
+          latest.total
+        : "";
       for (let x of r.orders.slice(0, 5)) {
         let d = el("details", "");
         d.append(
@@ -497,10 +771,21 @@
             x.items.map((i) => i.quantity + " × " + i.name).join(", "),
           ),
         );
-        d.dataset.order=x.order_id;d.open=expanded.has(x.order_id)
-        const stages=["PLACED","ACCEPTED","PREPARING","OUT_FOR_DELIVERY","DELIVERED"]
-        if(stages.includes(x.status)){
-          let meter=document.createElement("progress");meter.max=5;meter.value=stages.indexOf(x.status)+1;meter.setAttribute("aria-label","Delivery progress");d.append(document.createElement("br"),meter)
+        d.dataset.order = x.order_id;
+        d.open = expanded.has(x.order_id);
+        const stages = [
+          "PLACED",
+          "ACCEPTED",
+          "PREPARING",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED",
+        ];
+        if (stages.includes(x.status)) {
+          let meter = document.createElement("progress");
+          meter.max = 5;
+          meter.value = stages.indexOf(x.status) + 1;
+          meter.setAttribute("aria-label", "Delivery progress");
+          d.append(document.createElement("br"), meter);
         }
         $("live").append(d);
         if (["PLACED", "ACCEPTED"].includes(x.status))
@@ -518,15 +803,19 @@
       if (!r.orders.length) $("live").textContent = "No orders yet.";
     }
     setInterval(() => {
-      if (
-        !document.hidden &&
-        $("live").querySelector("details")
-      )
-        track().catch(() => { $("notice").textContent="Status refresh failed. Retry with Track latest." });
+      if (!document.hidden && $("live").querySelector("details"))
+        track().catch(() => {
+          $("notice").textContent =
+            "Status refresh failed. Retry with Track latest.";
+        });
     }, 10000);
-    function stale(){document.querySelectorAll("#feed button").forEach(b=>{if(b.textContent.startsWith("Confirm"))b.disabled=true})}
+    function stale() {
+      document.querySelectorAll("#feed button").forEach((b) => {
+        if (b.textContent.startsWith("Confirm")) b.disabled = true;
+      });
+    }
     async function change(id, n) {
-      stale()
+      stale();
       try {
         await tool("update_cart", { dish_id: id, quantity: n });
         await refresh();
@@ -539,9 +828,10 @@
       e.preventDefault();
       send($("promptBox").value);
     };
-    async function send(text) {
+    async function send(text, review = null) {
       if (busy) return;
       busy = true;
+      $("quick").hidden = true;
       document.querySelector("#compose .hot").disabled = true;
       $("promptBox").value = "";
       $("notice").textContent = "Checking…";
@@ -550,7 +840,7 @@
       feed.querySelectorAll("button").forEach((b) => (b.disabled = true));
       feed.append(el("p", text, "bubble"));
       try {
-        let reader = (await api("stream", { text })).body
+        let reader = (await api("stream", { text, review })).body
             .pipeThrough(new TextDecoderStream())
             .getReader(),
           buffer = "",
@@ -569,7 +859,13 @@
               d.append(
                 el(
                   "summary",
-                  v.event.tool + " · "+(v.event.transport||"")+" · " + v.event.ms + " ms · " + v.event.result,
+                  v.event.tool +
+                    " · " +
+                    (v.event.transport || "") +
+                    " · " +
+                    v.event.ms +
+                    " ms · " +
+                    v.event.result,
                 ),
                 el("pre", JSON.stringify(v.event.inputs, null, 2)),
               );
@@ -580,7 +876,16 @@
         if (!answer) throw Error("Interrupted. Check orders before retrying.");
         $("notice").textContent = "";
         await refresh();
-        $("trace").prepend(el("small",answer.planner==="model"?"AI planner · "+answer.model:answer.planner==="fallback"?"Local rules · model unavailable":"Direct action"))
+        $("trace").prepend(
+          el(
+            "small",
+            answer.planner === "model"
+              ? "AI planner · " + answer.model
+              : answer.planner === "fallback"
+                ? "Local rules · model unavailable"
+                : "Direct action",
+          ),
+        );
         if (!answer.kind.startsWith("confirm"))
           feed.append(el("p", answer.message));
         for (let d of answer.kind === "confirm"
@@ -609,7 +914,11 @@
               answer.kind === "confirm" ? "Add another" : "Add +",
               async () => {
                 try {
-                  stale();await tool("add_to_cart", { dish_id: d.id,request_id:crypto.randomUUID() });
+                  stale();
+                  await tool("add_to_cart", {
+                    dish_id: d.id,
+                    request_id: crypto.randomUUID(),
+                  });
                   await refresh();
                 } catch (e) {
                   $("notice").textContent = e.message;
@@ -624,9 +933,17 @@
             el("b", answer.message + " "),
             btn(
               answer.kind === "confirm" ? "Confirm order" : "Confirm again",
-              () => send(answer.kind),
-            ),btn("Not yet",()=>send("Not yet")),
+              () => send(answer.kind, answer.review),
+            ),
+            btn("Not yet", () => send("Not yet")),
           );
+        if (answer.kind === "recommend" && answer.cards.length > 1)
+          feed.append(
+            btn("Compare prices", () => send("Compare these by price")),
+            btn("Different options", () => send("Something else")),
+          );
+        if ("speechSynthesis" in window)
+          feed.append(btn("Read aloud", () => readReply(answer.message)));
         feed.scrollTop = feed.scrollHeight;
       } catch (e) {
         $("notice").textContent = e.message;
@@ -647,8 +964,12 @@
           speech.stop();
           return;
         }
-        speech.start();
-        mic.textContent = "Stop";
+        try {
+          speech.start();
+          mic.textContent = "Stop";
+        } catch {
+          $("notice").textContent = "Microphone busy. Please type instead.";
+        }
       };
       speech.onresult = (e) => {
         $("promptBox").value = e.results[0][0].transcript;
@@ -660,12 +981,21 @@
       };
       speech.onend = () => (mic.textContent = "Mic");
     }
-    fetch("/availability").then(r=>r.json()).then(counts=>{
- const city=$("city")
- for(const [name,count] of Object.entries(counts))city.add(new Option(name+" · "+count+" open",name))
- if(user?.profile)city.value=user.profile.city
- else if(!counts[city.value])city.value=Object.keys(counts).find(c=>counts[c])||city.value
-}).catch(()=>api("cities").then(c=>c.forEach(x=>$("city").add(new Option(x,x)))))
+    fetch("/availability")
+      .then((r) => r.json())
+      .then((counts) => {
+        const city = $("city");
+        for (const [name, count] of Object.entries(counts))
+          city.add(new Option(name + " · " + count + " open", name));
+        if (user?.profile) city.value = user.profile.city;
+        else if (!counts[city.value])
+          city.value = Object.keys(counts).find((c) => counts[c]) || city.value;
+      })
+      .catch(() =>
+        api("cities").then((c) =>
+          c.forEach((x) => $("city").add(new Option(x, x))),
+        ),
+      );
     if (token)
       refresh(true).catch(() => {
         sessionStorage.clear();

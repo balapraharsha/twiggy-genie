@@ -1,6 +1,6 @@
 """A provider may propose a bounded action. It cannot supply commerce facts or approval."""
 
-import os, asyncio, httpx, random, json
+import os, asyncio, httpx, random, json, time
 from pydantic import BaseModel, Field, ConfigDict, ValidationError
 from typing import Literal
 
@@ -49,13 +49,22 @@ def schema(name):
     }
 
 
+_cooldown_until = 0.0
+
+
 async def hint(text, context=None, telemetry=None):
+    global _cooldown_until
     if telemetry is None:
         telemetry = {}
     telemetry["status"] = "disabled"
     key = os.getenv("LLM_KEY")
     model = os.getenv("LLM_MODEL")
     if not key or not model:
+        return None
+    if time.monotonic() < _cooldown_until and os.getenv("VERCEL_ENV") == "production":
+        telemetry.update(
+            status="quota", retry_seconds=int(_cooldown_until - time.monotonic()) + 1
+        )
         return None
     body = {
         "model": model,
@@ -100,6 +109,9 @@ async def hint(text, context=None, telemetry=None):
                         retry_seconds=int(response.headers.get("retry-after", "60"))
                         if response.headers.get("retry-after", "").isdigit()
                         else 60,
+                    )
+                    _cooldown_until = time.monotonic() + max(
+                        1, telemetry["retry_seconds"]
                     )
                     return None
                 telemetry["status"] = "http_" + str(response.status_code)

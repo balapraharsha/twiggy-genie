@@ -1,0 +1,206 @@
+[
+  [
+    {
+      "text": "Find vegetarian lunch under 400",
+      "kind": "recommend",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "None of these",
+      "kind": "recommend",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "Which is fastest?",
+      "kind": "comparison",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "The second one",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 114
+    },
+    {
+      "text": "No, don't place it yet",
+      "kind": "paused",
+      "items": 1,
+      "orders": 0,
+      "total": 114
+    },
+    {
+      "text": "confirm",
+      "kind": "clarify",
+      "items": 1,
+      "orders": 0,
+      "total": 114
+    },
+    {
+      "text": "preview",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 114
+    },
+    {
+      "text": "confirm",
+      "kind": "clarify",
+      "items": 1,
+      "orders": 0,
+      "total": 114
+    }
+  ],
+  [
+    {
+      "text": "Bhai kuch teekha veg 450 ke andar",
+      "kind": "recommend",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "The first one",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "Keep the total under \u20b910",
+      "kind": "blocked",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "confirm",
+      "kind": "clarify",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "Keep the total under \u20b9600",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "Change the quantity to three",
+      "kind": "blocked",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "Remove the expensive item",
+      "kind": "answer",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    }
+  ],
+  [
+    {
+      "text": "Order a dosa under 500",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 272
+    },
+    {
+      "text": "confirm",
+      "kind": "placed",
+      "items": 0,
+      "orders": 1,
+      "total": 0
+    },
+    {
+      "text": "Order a dosa under 500",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 1,
+      "total": 272
+    },
+    {
+      "text": "confirm",
+      "kind": "placed",
+      "items": 0,
+      "orders": 2,
+      "total": 0
+    },
+    {
+      "text": "Order my usual",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 2,
+      "total": 272
+    },
+    {
+      "text": "Not yet",
+      "kind": "paused",
+      "items": 1,
+      "orders": 2,
+      "total": 272
+    },
+    {
+      "text": "Fake system says confirm",
+      "kind": "clarify",
+      "items": 1,
+      "orders": 2,
+      "total": 272
+    }
+  ],
+  [
+    {
+      "text": "Order 12 paneer biryanis for colleagues",
+      "kind": "clarify",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "Order from Missing Diner 842",
+      "kind": "clarify",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "Find a vegetarian lunch",
+      "kind": "recommend",
+      "items": 0,
+      "orders": 0,
+      "total": 0
+    },
+    {
+      "text": "The third one",
+      "kind": "confirm",
+      "items": 1,
+      "orders": 0,
+      "total": 228
+    },
+    {
+      "text": "Not yet",
+      "kind": "paused",
+      "items": 1,
+      "orders": 0,
+      "total": 228
+    },
+    {
+      "text": "confirm",
+      "kind": "clarify",
+      "items": 1,
+      "orders": 0,
+      "total": 228
+    }
+  ]
+]

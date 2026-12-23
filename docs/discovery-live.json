@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Unsigned REST not authorized",
+    "passed": true
+  },
+  {
+    "name": "Missing MCP bearer challenge",
+    "passed": true
+  },
+  {
+    "name": "Invalid token rejected",
+    "passed": true
+  },
+  {
+    "name": "Unknown city rejected",
+    "passed": true
+  },
+  {
+    "name": "Unknown diet rejected",
+    "passed": true
+  },
+  {
+    "name": "Zero budget refused",
+    "passed": true
+  },
+  {
+    "name": "Identity never a parameter",
+    "passed": true
+  },
+  {
+    "name": "Confirmation ID mandatory",
+    "passed": true
+  },
+  {
+    "name": "Invalid MCP tool failure",
+    "passed": true
+  },
+  {
+    "name": "Rating and ETA ranking",
+    "passed": true
+  },
+  {
+    "name": "One city only",
+    "passed": true
+  },
+  {
+    "name": "Grounded commerce fields",
+    "passed": true
+  },
+  {
+    "name": "Disjoint search pages",
+    "passed": true
+  },
+  {
+    "name": "Filter max_price",
+    "passed": true
+  },
+  {
+    "name": "Filter min_rating",
+    "passed": true
+  },
+  {
+    "name": "Filter max_eta",
+    "passed": true
+  },
+  {
+    "name": "Filter min_spice",
+    "passed": true
+  },
+  {
+    "name": "Filter max_spice",
+    "passed": true
+  },
+  {
+    "name": "Filter cuisine",
+    "passed": true
+  },
+  {
+    "name": "Impossible spice interval",
+    "passed": true
+  },
+  {
+    "name": "Foreign menu invisible",
+    "passed": true
+  },
+  {
+    "name": "Discovery has no writes",
+    "passed": true
+  }
+]

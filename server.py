@@ -344,7 +344,9 @@ from agent import Turn, converse
 
 @app.post("/api/chat")
 async def chat(req: Request, data: Turn):
-    return await converse(app, req.state.uid, req.headers["authorization"], data.text)
+    return await converse(
+        app, req.state.uid, req.headers["authorization"], data.text, review=data.review
+    )
 
 
 from stream import stream
@@ -352,7 +354,9 @@ from stream import stream
 
 @app.post("/api/stream")
 async def streaming(req: Request, data: Turn):
-    return stream(app, req.state.uid, req.headers["authorization"], data.text)
+    return stream(
+        app, req.state.uid, req.headers["authorization"], data.text, review=data.review
+    )
 
 
 @app.get("/evaluation")
@@ -381,6 +385,11 @@ from groups import GroupAction, group
 @app.post("/api/group")
 def shared(req: Request, data: GroupAction):
     return group(req.state.uid, data)
+
+
+@app.get("/diagnostic-results")
+def diagnostic_results():
+    return FileResponse("diagnostic.json")
 
 
 @app.get("/daytime-results")
