@@ -2,7 +2,7 @@
 
 [Repository](https://github.com/balapraharsha/twiggy-genie) 路 [Live app](https://twiggy-genie-one-gilt.vercel.app) 路 [MCP](https://twiggy-genie-one-gilt.vercel.app/mcp) 路 [Dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) 路 [API](https://twiggy-genie-one-gilt.vercel.app/docs)
 
-## Three-line description
+## Three-line description 路 332 characters including two line breaks
 
 Twiggy Genie turns English and Hinglish food requests into filtered menus, editable carts and simulated orders.
 FastAPI and PostgreSQL enforce profile restrictions and explicit checkout while Groq proposes typed actions over MCP.
@@ -50,7 +50,7 @@ In a supported browser over HTTPS choose Mic, allow microphone access and say 鈥
 - [x] Private GitHub repository created 23 Dec 2026 at 14:27:47 UTC, after the specified cutoff. Noreply mirror preserves commit trees, times and subjects.
 - [x] Exact evaluator token contract, independent HTTP client, SDK and eight mandatory operations. [Client guide](MCP_CLIENT_GUIDE.md).
 - [x] Incognito-equivalent fresh Chrome contexts, mobile viewport, [editable cart and safety refusal](journey4.json), persisted tracking and group workflow.
-- [x] Deployment runtime digest 7b6601eeecaff826ab63330b9d93b6023df39d7a01907f3d3b4e1383114fa5e0 matched the tested source. It covers application modules, UI and pyproject.toml. It excludes secrets, catalogue, result files and documentation.
+- [x] Deployment runtime digest 73835e4893c21d68f19e9dfb2239ae6b1cfd7d6cda56e9e4c69c297264648f91 matched the tested source. It covers application modules, HTML, the ui asset directory and pyproject.toml. It excludes secrets, catalogue, result files and documentation.
 - [ ] Review the separate daylight cohort, provider capacity and any new failures. Check /ready, /health, /availability and /evaluation again near submission.
 - [ ] Verify physical voice behavior before claiming hardware support. Complete the three timed [walkthroughs](TECHNICAL_MASTERY.md).
 - [ ] Monitor hosting through January 31. Check account allowances and service alerts. No uptime or credit commitment.

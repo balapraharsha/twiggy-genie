@@ -6,7 +6,7 @@
 
 [Open Genie](https://twiggy-genie-one-gilt.vercel.app/) · [Evaluation dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) · [API docs](https://twiggy-genie-one-gilt.vercel.app/docs) · [MCP endpoint](https://twiggy-genie-one-gilt.vercel.app/mcp)
 
-[![Integration](https://github.com/balapraharsha/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/balapraharsha/twiggy-genie/actions/workflows/ci.yml)
+[![CI · GitHub Actions](docs/assets/brand/ci.svg)](.github/workflows/ci.yml)
 [![Python 3.11 and 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-36594a)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-36594a)](server.py)
 [![Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-b9431d)](docs/MCP_CLIENT_GUIDE.md)
@@ -77,7 +77,7 @@ flowchart LR
 
 |Layer|Implementation|
 |---|---|
-|Browser|HTML, CSS, JavaScript modules loaded as classic scripts, original SVG assets and optional Web Speech APIs|
+|Browser|HTML, CSS, plain JavaScript, original SVG assets and optional Web Speech APIs|
 |Service|Python 3.11–3.12, FastAPI, HTTPX, Pydantic and the MCP Python SDK|
 |Planning|Groq with openai/gpt-oss-120b and a deterministic fallback|
 |Persistence|SQLAlchemy, Neon PostgreSQL in production, SQLite for local development|
@@ -134,6 +134,7 @@ These are developer-run checks on the published sample, not hidden competition s
 |Separate genuine daytime run|Pending. No simulated score substituted.|
 |[Simulated noon](docs/noon4.json)|34/40 rules-only, 17/17 feasible and 6/6 impossible safely unfilled. Workflow p50 570.5 ms and p95 1,172 ms.|
 |[Multi-turn](docs/stress4.json) and [Hinglish](docs/hinglish4.json)|30/30 local conversations, 151 turns. Live Hinglish 17/20 scripted checks. Three mismatches followed a correct budget refusal.|
+|[Clean clone](docs/assets/clone-results.json)|16/40 local first-turn checks at 04:49 IST when restaurants were closed. No checkouts or observed violations.|
 |Regression and safety|124 tests on each local database. 113 public assertions across commerce, discovery and group flows. These are separate suites.|
 
 ## Dataset
@@ -156,7 +157,8 @@ Windows PowerShell, with a pinned Python 3.11 environment
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-win-py311.lock
+python -m pip install --no-cache-dir --no-compile -r requirements-win-py311.lock
+python -m pip check
 ```
 
 Linux or macOS, using the cross-platform dependency manifest

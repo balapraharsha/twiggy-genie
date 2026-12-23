@@ -1,4 +1,6 @@
-# Readiness review · 23 December 2026
+# Historical readiness review · 23 December 2026
+
+For the current portfolio review, see the [release checklist](RELEASE_CHECKLIST.md) and [design evidence](UI_REVIEW.md).
 
 Self-assessment using three review perspectives and the weights in the supplied brief. No independent judges or hidden tasks were involved. Points are conservative estimates for demonstrated parts only.
 

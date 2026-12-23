@@ -11,7 +11,7 @@ The checks use the requirements supplied by the owner. These are internal findin
 |Production URL and independent access|PASS|Fresh Chrome signup and live /ready response.|
 |README and architecture|PASS|[README](../README.md) and [architecture](../ARCHITECTURE.md).|
 |Example environment|PASS|[Sample](../.env.example) contains local defaults and placeholders.|
-|Setup and seeding|PASS|CI uses a fresh checkout. See README for local reproduction and no-key mode.|
+|Setup and seeding|PASS|Fresh Windows clone and Linux CI verified. See the [reproduction report](../EVALUATION_REPORT.md). See README for local reproduction and no-key mode.|
 |Demo access|PASS|Self-registration, no published shared credentials.|
 |Feature status and AI use|PASS|[Audit](../AUDIT.md) and [AI disclosure](../AI_USAGE.md).|
 |Diagrams and data model|PASS|Mermaid service, entity, state and sequence diagrams in the architecture guide.|
