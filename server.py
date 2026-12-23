@@ -100,6 +100,15 @@ async def auth(req: Request, next):
         limits[bucket] += 1
         if limits[bucket] > 40:
             return JSONResponse({"detail": "Slow down"}, 429)
+    if hasattr(req.state, "uid") and path.startswith(
+        ("/mcp", "/api/tools/", "/api/group")
+    ):
+        bucket = (req.state.uid, "commerce", int(time.time() / 60))
+        limits[bucket] += 1
+        if limits[bucket] > 360:
+            return JSONResponse(
+                {"detail": "Slow down"}, 429, headers={"Retry-After": "60"}
+            )
     rid = uid()
     response = await next(req)
     response.headers["X-Request-ID"] = rid
@@ -113,6 +122,18 @@ async def auth(req: Request, next):
 @app.get("/")
 def home():
     return FileResponse("index.html")
+
+
+@app.get("/build")
+def build():
+    from hashlib import sha256
+
+    files = "app.py groups.py planner.py agent.py client.py core.py server.py stream.py index.html dashboard.html pyproject.toml".split()
+    return {
+        "runtime": sha256(
+            b"".join(Path(f).read_bytes().replace(b"\r\n", b"\n") for f in files)
+        ).hexdigest()
+    }
 
 
 @app.get("/health")
@@ -268,6 +289,7 @@ def add_to_cart(
     dish_id: str,
     quantity: Qty = 1,
     request_id: Annotated[str, Field(min_length=8, max_length=80)] | None = None,
+    expected_version: int | None = None,
 ) -> Result:
     """Increment dish quantity. Reuse request_id for retries within the last 64 keyed adds."""
     return invoke("add_to_cart", locals())

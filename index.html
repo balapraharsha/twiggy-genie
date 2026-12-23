@@ -349,6 +349,11 @@
       <div id="history"></div>
       <h3>Quick actions</h3>
       <button onclick="send('Order my usual')">Order my usual</button>
+      <details><summary>Order memory</summary>
+        <small>Use past single-dish orders only when you ask for your usual. Turning this off keeps your receipts.</small>
+        <button onclick="send('Disable memory')">Disable memory</button>
+        <button onclick="send('Enable memory')">Enable memory</button>
+      </details>
       <button onclick="send('Where is my food?')">Track latest</button>
       <button onclick="send('Suggest food for the weather')">
         Weather picks
@@ -867,7 +872,7 @@
                     " ms · " +
                     v.event.result,
                 ),
-                el("pre", JSON.stringify(v.event.inputs, null, 2)),
+                el("pre", JSON.stringify({inputs:v.event.inputs, outcome:v.event.response, sample:v.event.dish_ids}, null, 2)),
               );
               $("trace").append(d);
             }
@@ -932,7 +937,6 @@
         if (answer.kind.startsWith("confirm"))
           feed.append(
             el("b", answer.message + " "),
-            el("small", "Open at search · " + answer.limits.diet + " profile matched · ₹" + d.price + " per serving within ₹" + answer.limits.budget + " cap. Cart checked again at checkout. Cross-contact unknown."),
             btn(
               answer.kind === "confirm" ? "Confirm order" : "Confirm again",
               () => send(answer.kind, answer.review),
@@ -945,7 +949,7 @@
             btn("Different options", () => send("Something else")),
           );
         if ("speechSynthesis" in window)
-          feed.append(btn("Read aloud", () => readReply(answer.message)));
+          feed.append(btn("Read aloud", () => readReply(answer.message)), btn("Stop speech", () => speechSynthesis.cancel()));
         feed.scrollTop = feed.scrollHeight;
       } catch (e) {
         $("notice").textContent = e.message;

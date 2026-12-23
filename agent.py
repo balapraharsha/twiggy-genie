@@ -162,7 +162,20 @@ async def converse(app, u, auth, text, queue=None, review=None):
         or decline
         or reject
         or compare
-        or t in ("preview", "disable memory", "enable memory")
+        or re.fullmatch(
+            r"cancel ((?:the|my) )?((?:last|previous) )?order|(?:first|second|third) remove|remove (?:first|second|third)",
+            t,
+        )
+        or t
+        in (
+            "preview",
+            "disable memory",
+            "enable memory",
+            "view cart",
+            "track order",
+            "where is my food",
+            "order my usual",
+        )
     ):
         try:
             intent = await asyncio.wait_for(hint(text, context, telemetry), 6)
@@ -769,6 +782,8 @@ async def converse(app, u, auth, text, queue=None, review=None):
                 async def call(name, **args):
                     if len(trace) >= 6:
                         raise Block("Tool limit reached")
+                    if name == "add_to_cart":
+                        args.update(request_id=turn, expected_version=version)
                     start = time.monotonic()
                     out = await asyncio.wait_for(m.call_tool(name, args), 6)
                     data = out.structuredContent or {}
@@ -818,7 +833,20 @@ async def converse(app, u, auth, text, queue=None, review=None):
                     return await plan(call)
                 except Block as e:
                     return finish(str(e), "blocked")
-    except Exception:
+    except Exception as exc:
+        import logging, traceback
+
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        logging.warning(
+            json.dumps(
+                dict(
+                    event="controller_error",
+                    failure=type(exc).__name__,
+                    function=frame.name,
+                    line=frame.lineno,
+                )
+            )
+        )
         return finish(
             "Connection interrupted. Check cart and orders before retrying.", "error"
         )
