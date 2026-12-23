@@ -37,6 +37,14 @@ O = s.Table(
     C("cart", s.JSON),
     C("cancelled", s.Boolean),
 )
+G = s.Table(
+    "order_groups",
+    meta,
+    C("invite", s.String, primary_key=True),
+    C("host", s.ForeignKey("users.id"), nullable=False),
+    C("expires", s.Float(53), nullable=False),
+    C("state", s.JSON, nullable=False),
+)
 R = s.Table("restaurants", meta, C("id", s.String, primary_key=True), C("info", s.JSON))
 D = s.Table(
     "dishes",
@@ -71,6 +79,17 @@ with db.begin() as c:
     restaurants = dict(c.execute(s.select(R.c.id, R.c.info)).all())
     dishes = dict(c.execute(s.select(D.c.id, D.c.info)).all())
 cities = sorted({r["city"] for r in restaurants.values()})
+menus = {rid: [] for rid in restaurants}
+for dish in dishes.values():
+    menus[dish["restaurant_id"]].append(dish)
+centres = {
+    city: {
+        key: sum(r[key] for r in restaurants.values() if r["city"] == city)
+        / sum(r["city"] == city for r in restaurants.values())
+        for key in ("lat", "lng")
+    }
+    for city in cities
+}
 aliases = {
     "peanut": ["peanuts", "groundnut", "groundnuts", "moongphali"],
     "tree_nut": [
@@ -150,7 +169,10 @@ def locked(u):
         state = c.scalar(s.select(U.c.state).where(q).with_for_update())
         if not state:
             raise ValueError("Unknown user")
+        original = json.dumps(state)
         yield c, state
+        if json.dumps(state) == original:
+            return
         c.execute(U.update().where(q).values(state=state))
 
 
@@ -161,13 +183,12 @@ def opened(r):
 
 
 def eta(r, p):
-    peers = [x for x in restaurants.values() if x["city"] == p["city"]]
 
     def coord(k):
         return (
             p[k]
             if p.get("lat") != None and p.get("lng") != None
-            else sum(x[k] for x in peers) / len(peers)
+            else centres[p["city"]][k]
         )
 
     return math.ceil(
@@ -271,6 +292,15 @@ def execute(u, action, **args):
         p = policy(st)
         if action in ("search_restaurants", "get_menu"):
             out = []
+            exact_menu = 0
+            eligible = 0
+            cheapest = None
+            query = args.get("query", "").casefold()
+            cuisine = args.get("cuisine", "").casefold()
+            city_rows = [r for r in restaurants.values() if r["city"] == p["city"]]
+            known = any(query in r["name"].casefold() for r in city_rows)
+            listed = any(cuisine in r["cuisine"].casefold() for r in city_rows)
+
             for r in restaurants.values():
                 if (
                     r["city"] != p["city"]
@@ -279,8 +309,17 @@ def execute(u, action, **args):
                 ):
                     continue
                 travel = eta(r, p)
-                for d in dishes.values():
-                    if d["restaurant_id"] != r["id"] or reason(d, p):
+                for d in menus[r["id"]]:
+                    if (
+                        cuisine not in r["cuisine"].casefold()
+                        or query
+                        not in (
+                            r["name"] + " " + d["name"] + " " + r["cuisine"]
+                        ).casefold()
+                    ):
+                        continue
+                    exact_menu += 1
+                    if reason(d, p):
                         continue
                     minutes = travel + d["prep_minutes"]
                     if args.get("diet") and reason(d, dict(p, diet=args["diet"])):
@@ -289,14 +328,8 @@ def execute(u, action, **args):
                         d, dict(p, allergens=list(map(norm, args["allergens"])))
                     ):
                         continue
-                    if (
-                        args.get("cuisine", "").lower() not in r["cuisine"].lower()
-                        or args.get("query", "").lower()
-                        not in (
-                            r["name"] + " " + d["name"] + " " + r["cuisine"]
-                        ).lower()
-                    ):
-                        continue
+                    eligible += 1
+                    cheapest = min(cheapest or d["price"], d["price"])
                     if (
                         d["price"] > min(p["budget"], args.get("max_price", 10**6))
                         or minutes > min(p["max_eta"], args.get("max_eta", 9999))
@@ -320,6 +353,13 @@ def execute(u, action, **args):
             return dict(
                 matches=out[start : start + 30],
                 count=len(out),
+                coverage=dict(
+                    restaurant=known,
+                    cuisine=listed,
+                    open_matches=exact_menu,
+                    compatible=eligible,
+                    minimum=cheapest,
+                ),
                 open_count=sum(
                     opened(r) for r in restaurants.values() if r["city"] == p["city"]
                 ),

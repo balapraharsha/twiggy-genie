@@ -375,4 +375,19 @@ def safety_results():
     return FileResponse("public_safety.json")
 
 
+from groups import GroupAction, group
+
+
+@app.post("/api/group")
+def shared(req: Request, data: GroupAction):
+    return group(req.state.uid, data)
+
+
+@app.get("/daytime-results")
+def daytime_results():
+    if Path("daytime.json").is_file():
+        return FileResponse("daytime.json")
+    return {"summary": None}
+
+
 app.mount("/", transport)

@@ -16,6 +16,12 @@ class Block(Exception):
 
 async def converse(app, u, auth, text, queue=None):
     trace = []
+    mixed = bool(
+        re.search(
+            r"\b(bhai|kuch|dikhao|mangao|nahi|andar|teekha|bina|karo|sasta|chahiye|kam|mat|wala|khaana)\b",
+            text.lower(),
+        )
+    )
     t = text.strip().lower().rstrip(".!?")
     t = re.sub(r"(\d+)\s*ke andar", r"under \1", t)
     t = re.sub(r"(\w+)\s+nahi(?: hona chahiye)?", r"no \1", t)
@@ -29,6 +35,20 @@ async def converse(app, u, auth, text, queue=None):
         r"avoid \1",
         t,
     )
+    t = (
+        t.replace("sasta", "cheaper")
+        .replace("kam mirchi", "less spicy")
+        .replace("mat karo", "not yet")
+        .replace("dikhao", "show")
+        .replace("shakahari", "vegetarian")
+    )
+    reject = bool(
+        re.search(
+            r"none of these|something else|different options|aur dikhao|aur show|no thanks|not these",
+            t,
+        )
+    )
+    compare = bool(re.search(r"\b(compare|cheapest|fastest|highest rated)\b", t))
     intent = None
     telemetry = {"status": "direct"}
     approval = t.rstrip(".!") in {
@@ -50,6 +70,8 @@ async def converse(app, u, auth, text, queue=None):
     with locked(u) as (_, st):
         st["turn"] = turn = uid()
         refs = st.get("suggestions", [])
+        previous_filters = st.get("search", {})
+        hidden = st.get("dismissed", [])
         previous_version = st["version"]
         context = dict(
             cart=[
@@ -60,7 +82,7 @@ async def converse(app, u, auth, text, queue=None):
             budget=policy(st)["budget"],
         )
         pending = st.pop("approval", None)
-    if not (approval or decline or t == "preview"):
+    if not (approval or decline or reject or compare or t == "preview"):
         try:
             intent = await asyncio.wait_for(hint(text, context, telemetry), 6)
         except TimeoutError:
@@ -81,6 +103,8 @@ async def converse(app, u, auth, text, queue=None):
         )
         if price:
             rules["budget"] = int(price[1])
+        if decline or approval or reject:
+            intent = None
         for word, diet in [
             ("vegetarian", "veg"),
             ("veg", "veg"),
@@ -125,10 +149,26 @@ async def converse(app, u, auth, text, queue=None):
 
     version = st["version"]
 
+    next_filters = None
+
     def finish(msg, kind="answer", cards=None, preview=None):
+        if mixed:
+            if kind == "recommend":
+                msg = f"₹{p['budget']} ke andar ye options mile. Kaunsa chahiye?"
+            if kind == "confirm":
+                msg = msg.replace("Confirm this order?", "Order confirm karein?")
+            if kind == "paused":
+                msg = "Order nahi kiya. Jab ready ho, cart dobara dekho."
+            if kind == "blocked":
+                msg = "Abhi order nahi ho saka. " + msg
         with locked(u) as (_, s1):
             if s1.get("turn") == turn and cards:
                 s1["suggestions"] = [x["id"] for x in cards]
+                if next_filters is not None:
+                    s1["search"] = next_filters
+                s1["dismissed"] = (hidden + refs)[-60:] if reject else []
+            elif reject or kind == "blocked" and not items:
+                s1["suggestions"] = []
             s1["history"] = (s1["history"] + [dict(user=text, reply=msg)])[-30:]
             if (
                 preview
@@ -151,6 +191,46 @@ async def converse(app, u, auth, text, queue=None):
         )
 
     async def plan(call):
+        nonlocal next_filters
+        if compare:
+            if len(refs) < 2:
+                return finish("Which two dishes should I compare?", "clarify")
+            candidates = []
+            for rid in set(dishes[k]["restaurant_id"] for k in refs):
+                candidates.extend(
+                    d
+                    for d in (await call("get_menu", restaurant_id=rid))["matches"]
+                    if d["id"] in refs
+                )
+            if len(candidates) < 2:
+                return finish(
+                    "Those options are no longer available together. Search again?",
+                    "clarify",
+                )
+            metric = "eta" if "fastest" in t else "rating" if "rated" in t else "price"
+            candidates.sort(key=lambda d: d[metric], reverse=metric == "rating")
+            return finish(
+                " · ".join(
+                    f"{d['name']} ₹{d['price']} / {d['eta']} min / ★{d['rating']}"
+                    for d in candidates
+                ),
+                "comparison",
+                candidates,
+            )
+        if reject:
+            if not refs:
+                return finish("Which cuisine would you like instead?", "clarify")
+            next_filters = previous_filters
+            choices = await call("search_restaurants", **previous_filters)
+            more = [d for d in choices["matches"] if d["id"] not in refs + hidden][:3]
+            if not more:
+                return finish(
+                    "No other matches in this set. Try a different cuisine?", "clarify"
+                )
+            return finish(
+                "Here are different options within the same limits.", "recommend", more
+            )
+
         if decline:
             return finish(
                 "Nothing placed. Review again whenever you’re ready.", "paused"
@@ -237,6 +317,19 @@ async def converse(app, u, auth, text, queue=None):
             or h
             and h.tool == "update_cart"
         )
+        if ordinal and ("remove" in t or "replace" in t) and items:
+            if ordinal > len(items):
+                return finish("Which cart line do you mean?", "clarify")
+            choices = [list(items)[ordinal - 1]]
+            if "remove" in t:
+                await call(
+                    "update_cart",
+                    dish_id=choices[0],
+                    quantity=0,
+                    expected_version=version,
+                )
+                return finish("Removed " + dishes[choices[0]]["name"])
+            return finish("What would you like to replace that line with?", "clarify")
         if ordinal:
             if ordinal > len(refs):
                 return finish("Which dish do you mean?", "clarify")
@@ -313,9 +406,19 @@ async def converse(app, u, auth, text, queue=None):
                 for x in (await call("orders"))["orders"]
                 if x["status"] != "CANCELLED"
             ]
-            if not past or len(past[0]["items"]) != 1:
+            if not past:
                 return finish("Which dish would you like to repeat?", "clarify")
-            d = past[0]["items"][0]
+            from collections import Counter
+
+            singles = [
+                x["items"][0]
+                for x in past
+                if len(x["items"]) == 1 and not x.get("group")
+            ]
+            if not singles:
+                return finish("Which dish should I repeat?", "clarify")
+            favorite = Counter(x["id"] for x in singles).most_common(1)[0][0]
+            d = next(x for x in singles if x["id"] == favorite)
             await call("add_to_cart", dish_id=d["id"], quantity=d["quantity"])
         elif action != "preview" and not (
             items and (t.startswith("keep ") or t.startswith("actually"))
@@ -385,8 +488,7 @@ async def converse(app, u, auth, text, queue=None):
             minutes = re.search(r"(\d+)\s*min", t)
             if n < 1 or n > 100:
                 return finish("Choose a quantity between 1 and 100.", "clarify")
-            result = await call(
-                "search_restaurants",
+            next_filters = dict(
                 query=query,
                 cuisine=cuisine,
                 min_spice=4 if "spicy" in words or h and h.spice == "spicy" else 1,
@@ -394,7 +496,25 @@ async def converse(app, u, auth, text, queue=None):
                 max_price=p["budget"] // n,
                 max_eta=int(minutes[1]) if minutes else 9999,
             )
+            result = await call("search_restaurants", **next_filters)
             matches = result["matches"]
+            if (
+                matches
+                and not query
+                and not cuisine
+                and not (h and h.preference != "rating")
+            ):
+                hour = datetime.now(ZoneInfo("Asia/Kolkata")).hour
+                preferred = (
+                    ("idli", "dosa", "upma")
+                    if 5 <= hour < 11
+                    else ("chaat", "puri", "vada", "roll")
+                    if 15 <= hour < 18
+                    else ("rice", "biryani", "thali", "paratha")
+                )
+                matches.sort(
+                    key=lambda d: not any(w in d["name"].lower() for w in preferred)
+                )
             if h and h.preference != "rating":
                 matches.sort(
                     key=lambda d: d[
@@ -407,6 +527,34 @@ async def converse(app, u, auth, text, queue=None):
                 matches.sort(key=lambda d: d["price"])
             cards = matches[:3]
             if not cards:
+                facts = result.get("coverage", {})
+                if restaurant and not facts.get("restaurant"):
+                    return finish(
+                        f"I couldn't find {restaurant[1].title()} in {p['city']}. Could you check the restaurant name?",
+                        "clarify",
+                    )
+                if cuisine and not facts.get("cuisine"):
+                    return finish(
+                        f"No {cuisine} menus are listed in {p['city']}. Would you like another cuisine within ₹{p['budget']}?",
+                        "clarify",
+                    )
+                if (
+                    n > 1
+                    and (
+                        facts.get("minimum") or min(d["price"] for d in dishes.values())
+                    )
+                    * n
+                    > p["budget"]
+                ):
+                    return finish(
+                        f"{n} portions leave only ₹{p['budget'] // n} each. Would you like fewer portions within ₹{p['budget']}?",
+                        "clarify",
+                    )
+                if facts.get("minimum") and facts["minimum"] * n > p["budget"]:
+                    return finish(
+                        f"The lowest compatible price for {n} is ₹{facts['minimum'] * n}. Would you like a different dish within ₹{p['budget']}?",
+                        "clarify",
+                    )
                 if result.get("open_count") == 0:
                     return finish(
                         f"No restaurants are open in {p['city']} right now. Daytime menus start at 10 AM IST. Nothing was added.",
@@ -423,6 +571,7 @@ async def converse(app, u, auth, text, queue=None):
                         "No eligible match. Your diet and allergy restrictions remain active.",
                         "blocked",
                     )
+                next_filters = dict(max_price=p["budget"] // n, max_eta=p["max_eta"])
                 alt = (
                     await call(
                         "search_restaurants",
