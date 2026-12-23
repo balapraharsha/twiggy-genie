@@ -5,6 +5,8 @@
 
 Bala Praharsha Mannepalli · India AI Open Round 2 · AI Engineer Build
 
+[Public MCP simulation](challenge.json) · 15/15 custom cases passed against the deployed endpoint. These are developer-defined probes and separate from the organizers’ hidden tasks.
+
 The demo uses the official v1 catalogue and simulated orders. Create an account with a test email, a unique password of 10+ characters, a fictional address and one of the six cities. No shared password or payment required. Try “Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian.” Check the cart and explicitly confirm. Restaurants respect IST opening hours. Between 02:00 and 10:00 none are scheduled open. The live controller runs local parsing rules with the optional model disabled.
 
 ![Browser run showing a real catalogue preview](demo.png)

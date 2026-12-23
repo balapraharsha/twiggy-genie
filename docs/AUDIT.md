@@ -26,7 +26,7 @@ Estimated base total 70/100. No bonus points assumed. The live walkthrough has n
 |Real MCP client|PASS|official Python SDK|
 |Fresh browser|PASS|Chrome signup, review, order and cancellation|
 |Availability through Jan 31|UNVERIFIED|Monitor Vercel and Neon usage. No uptime promise|
-|Public repo and history|PARTIAL|Local history begins December 23. Verify remote after publishing|
+|Public repo and history|PASS|December 23 history published at https://github.com/balapraharsha/twiggy-genie with noreply metadata|
 |README and architecture|PASS|README.md and ARCHITECTURE.md|
 |Secrets|PARTIAL|Pattern scan and file review, no exhaustive guarantee|
 |AI disclosure|PASS|AI_USAGE.md|
