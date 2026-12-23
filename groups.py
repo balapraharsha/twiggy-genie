@@ -30,7 +30,12 @@ def group(user, data):
                     state={"guests": {}},
                 )
             )
-            return {"invite": key, "host": True, "guests": 0}
+            return {
+                "invite": key,
+                "host": True,
+                "guests": 0,
+                "expires": c.scalar(s.select(G.c.expires).where(G.c.invite == key)),
+            }
         where = G.c.invite == data.invite
         row = c.execute(s.select(G).where(where).with_for_update()).first()
         if not row or row.expires <= time.time():
@@ -95,7 +100,8 @@ def group(user, data):
             # Also apply the host's restrictions to all shared dishes.
             if any(reason(dishes[d["id"]], payer) for d in snap["items"]):
                 raise ValueError("Group contains a dish outside host restrictions")
-            lines.extend(snap["items"])
+            label = "Host" if k == host else "Guest " + str(list(guests).index(k) + 1)
+            lines.extend(dict(d, diner=label) for d in snap["items"])
             total += snap["total"]
         if total > payer["budget"]:
             raise ValueError("Combined total exceeds host budget")

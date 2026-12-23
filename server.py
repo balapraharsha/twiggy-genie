@@ -111,6 +111,13 @@ async def auth(req: Request, next):
             )
     rid = uid()
     response = await next(req)
+    if (
+        response.status_code == 404
+        and req.method == "GET"
+        and "text/html" in req.headers.get("accept", "")
+        and not path.startswith(("/api", "/mcp", "/ui"))
+    ):
+        response = FileResponse("ui/missing.html", status_code=404)
     response.headers["X-Request-ID"] = rid
     response.headers["Cache-Control"] = "no-store"
     logging.info(
@@ -129,6 +136,7 @@ def build():
     from hashlib import sha256
 
     files = "app.py groups.py planner.py agent.py client.py core.py server.py stream.py index.html dashboard.html pyproject.toml".split()
+    files.extend(str(p) for p in sorted(Path("ui").glob("*")) if p.is_file())
     return {
         "runtime": sha256(
             b"".join(Path(f).read_bytes().replace(b"\r\n", b"\n") for f in files)
@@ -204,10 +212,31 @@ def me(req: Request):
     with locked(req.state.uid) as (c, st):
         return dict(
             profile=st["profile"],
+            active=policy(st),
+            spice=st.get("search", {}).get("min_spice", 1),
+            memory=not st.get("memory_disabled"),
+            details={
+                k: dict(
+                    restaurant=restaurants[d["restaurant_id"]]["name"],
+                    eta=d["prep_minutes"]
+                    + eta(restaurants[d["restaurant_id"]], st["profile"]),
+                )
+                for k in st["items"]
+                if (d := dishes.get(k))
+            },
             email=c.scalar(s.select(U.c.email).where(U.c.id == req.state.uid)),
             history=st["history"],
             cart=cart(st, False),
         )
+
+
+@app.post("/api/new-chat")
+def reset_context(req: Request):
+    with locked(req.state.uid) as (_, st):
+        st.update(turn=uid(), suggestions=[], search={}, dismissed=[])
+        st.pop("preview", None)
+        st.pop("approval", None)
+    return {"reset": True}
 
 
 @app.put("/api/me")
@@ -226,7 +255,13 @@ class Result(BaseModel):
 
 def run(u, name, params):
     try:
-        return Result(ok=True, data=execute(u, name, **params))
+        data = execute(u, name, **params)
+        if name == "orders":
+            for row in data["orders"]:
+                row["restaurants"] = sorted(
+                    {restaurants[d["restaurant_id"]]["name"] for d in row["items"]}
+                )
+        return Result(ok=True, data=data)
     except ValueError as e:
         return Result(ok=False, error=str(e))
 
@@ -420,5 +455,9 @@ def daytime_results():
         return FileResponse("daytime.json")
     return {"summary": None}
 
+
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/ui", StaticFiles(directory="ui"), name="ui")
 
 app.mount("/", transport)
