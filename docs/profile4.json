@@ -1,0 +1,22 @@
+{
+  "repeated_terms": {
+    "n": 12,
+    "median": 101.4999999988504,
+    "p95": 125.0,
+    "sql_per_case": 15.0,
+    "calls": 1.0,
+    "passed": 12,
+    "unsafe": 0,
+    "tokens": 0
+  },
+  "cached_terms": {
+    "n": 12,
+    "median": 109.00000000037835,
+    "p95": 125.0,
+    "sql_per_case": 15.0,
+    "calls": 1.0,
+    "passed": 12,
+    "unsafe": 0,
+    "tokens": 0
+  }
+}

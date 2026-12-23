@@ -1,0 +1,42 @@
+[
+  {
+    "check": "Genuine model and HTTPS search",
+    "ok": true
+  },
+  {
+    "check": "Available vegetarian dishes",
+    "ok": true
+  },
+  {
+    "check": "Dish constraints visible",
+    "ok": true
+  },
+  {
+    "check": "Mobile width",
+    "ok": true
+  },
+  {
+    "check": "Change quantity",
+    "ok": true
+  },
+  {
+    "check": "Budget reduction blocks review",
+    "ok": true
+  },
+  {
+    "check": "Stale confirmation blocked",
+    "ok": true
+  },
+  {
+    "check": "New declared allergen blocks preview",
+    "ok": true
+  },
+  {
+    "check": "Actual dashboard with dated results",
+    "ok": true
+  },
+  {
+    "check": "Dashboard mobile width",
+    "ok": true
+  }
+]

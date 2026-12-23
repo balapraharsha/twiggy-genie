@@ -1,0 +1,34 @@
+[
+  {
+    "event": "Two guests shared compatible carts with exact host total",
+    "utc": "2026-12-23T18:49:29Z"
+  },
+  {
+    "event": "Host login",
+    "utc": "2026-12-23T18:49:34Z"
+  },
+  {
+    "event": "PLACED",
+    "utc": "2026-12-23T18:49:37Z"
+  },
+  {
+    "event": "ACCEPTED",
+    "utc": "2026-12-23T18:50:06Z"
+  },
+  {
+    "event": "PREPARING",
+    "utc": "2026-12-23T18:51:36Z"
+  },
+  {
+    "event": "Late cancellation rejected",
+    "utc": "2026-12-23T18:51:36Z"
+  },
+  {
+    "event": "OUT_FOR_DELIVERY",
+    "utc": "2026-12-23T18:59:38Z"
+  },
+  {
+    "event": "DELIVERED",
+    "utc": "2026-12-23T19:09:38Z"
+  }
+]

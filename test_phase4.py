@@ -181,3 +181,83 @@ def test_hinglish_cannot_exceed_budget(chat):
     assert chat("do kar do")[0]["kind"] == "blocked"
     assert chat("abhi nahi")[0]["kind"] == "paused"
     assert chat("cart dikhao")[0]["trace"][0]["response"]["total"] == total
+
+
+@pytest.mark.parametrize("variant", ["stale", "offline", "missing", "invalid"])
+def test_weather_unusable_omitted(monkeypatch, variant):
+    import asyncio
+
+    monkeypatch.setattr(agent, "_weather", {})
+
+    async def get(*args, **kwargs):
+        if variant == "offline":
+            raise agent.httpx.ConnectTimeout("offline fixture")
+        current = {
+            "temperature_2m": 22.0,
+            "precipitation": 0.0,
+            "time": core.datetime.now(core.ZoneInfo("UTC")).isoformat(),
+        }
+        if variant == "missing":
+            del current["time"]
+        if variant == "stale":
+            current["time"] = "2000-01-01T09:00"
+        if variant == "invalid":
+            current["temperature_2m"] = 150
+        return agent.httpx.Response(
+            200,
+            request=agent.httpx.Request("GET", "https://example.org"),
+            json={"current": current},
+        )
+
+    monkeypatch.setattr(agent.httpx.AsyncClient, "get", get)
+    assert asyncio.run(agent.weather("Mumbai")) is None
+    assert not agent._weather
+
+
+def test_missing_favorite_not_added(dinner, monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+
+    u, d = test_app.basket()
+    v = core.execute(u, "preview_order")
+    core.execute(u, "place_order", confirmation_id=v["confirmation_id"])
+    monkeypatch.delitem(core.dishes, d["id"])
+
+    @asynccontextmanager
+    async def local(*args):
+        async def call(name, fields):
+            return SimpleNamespace(
+                structuredContent=test_app.run(u, name, fields).model_dump()
+            )
+
+        yield SimpleNamespace(call_tool=call)
+
+    monkeypatch.setattr(agent, "connect", local)
+    r = asyncio.run(agent.converse(app, u, "", "Order my usual"))
+    assert r["kind"] == "blocked"
+    assert not core.execute(u, "view_cart")["items"]
+
+
+def test_rate_window_does_not_block_another_user(monkeypatch):
+    import server
+    from collections import Counter
+
+    monkeypatch.setattr(server, "limits", Counter())
+    from types import SimpleNamespace
+
+    fixed = server.time.time()
+    monkeypatch.setattr(server, "time", SimpleNamespace(time=lambda: fixed))
+    a, b = [
+        token(core.create(core.Profile(**test_app.profile)))["token"] for _ in range(2)
+    ]
+    c = TestClient(app)
+
+    def invalid(t):
+        return c.post(
+            "/api/chat", headers={"Authorization": "Bearer " + t}, json={"text": ""}
+        ).status_code
+
+    assert [invalid(a) for _ in range(40)] == [422] * 40
+    assert invalid(a) == 429
+    assert invalid(b) == 422

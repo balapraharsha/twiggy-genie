@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-23T18:57:52.279899+00:00",
+  "verified": [
+    "Persisted solo order",
+    "Other user cannot recall it",
+    "Opt out",
+    "Opt in and exact item",
+    "Recall blocked by allergen",
+    "Recall blocked by diet",
+    "Recall blocked by budget",
+    "Recall blocked by outside city",
+    "Cancelled history excluded"
+  ]
+}

@@ -139,3 +139,5 @@ with TestClient(app) as c:
             json.dumps(out, ensure_ascii=False), encoding="utf8"
         )
 print(sum(x["passed"] for x in out), len(out), flush=True)
+
+assert len(out) == 30 and all(x["passed"] for x in out)

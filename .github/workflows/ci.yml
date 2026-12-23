@@ -12,13 +12,19 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - run: python scan_history.py
       - run: python seed.py
       - run: python -m pytest -q
       - run: python -m pytest -q
         env:
           TEST_DB: postgresql://postgres:ci-only@localhost:5432/postgres
       - run: python evaluate.py
+      - run: python stress4.py
+        env:
+          REPORT: stress-ci.json
