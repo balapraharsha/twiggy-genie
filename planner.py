@@ -35,7 +35,24 @@ TOOLS = {
 }
 
 
-async def hint(text, context=None):
+def schema(name):
+    if name in {"view_cart", "track_order", "preview_order", "clarify"}:
+        return {"type": "object", "properties": {}, "additionalProperties": False}
+    fields = Arguments.model_json_schema()["properties"]
+    return {
+        "type": "object",
+        "properties": {
+            k: {x: y for x, y in v.items() if x not in ("title", "default")}
+            for k, v in fields.items()
+        },
+        "additionalProperties": False,
+    }
+
+
+async def hint(text, context=None, telemetry=None):
+    if telemetry is None:
+        telemetry = {}
+    telemetry["status"] = "disabled"
     key = os.getenv("LLM_KEY")
     model = os.getenv("LLM_MODEL")
     if not key or not model:
@@ -60,7 +77,7 @@ async def hint(text, context=None):
                 "function": {
                     "name": name,
                     "description": desc,
-                    "parameters": Arguments.model_json_schema(),
+                    "parameters": schema(name),
                 },
             }
             for name, desc in TOOLS.items()
@@ -68,6 +85,7 @@ async def hint(text, context=None):
     }
     async with httpx.AsyncClient(timeout=4, trust_env=False) as h:
         for attempt in range(2):
+            telemetry.update(status="provider_unavailable", attempts=attempt + 1)
             try:
                 response = await h.post(
                     os.getenv(
@@ -76,10 +94,19 @@ async def hint(text, context=None):
                     headers={"Authorization": "Bearer " + key},
                     json=body,
                 )
-                if response.status_code == 429:
+                if response.status_code in (402, 429):
+                    telemetry.update(
+                        status="quota",
+                        retry_seconds=int(response.headers.get("retry-after", "60"))
+                        if response.headers.get("retry-after", "").isdigit()
+                        else 60,
+                    )
                     return None
+                telemetry["status"] = "http_" + str(response.status_code)
                 response.raise_for_status()
+                telemetry["status"] = "invalid_tool_output"
                 payload = response.json()
+                telemetry["tokens"] = payload.get("usage", {}).get("total_tokens")
                 calls = payload["choices"][0]["message"]["tool_calls"]
                 if len(calls) != 1:
                     return None
@@ -87,6 +114,7 @@ async def hint(text, context=None):
                 if fn["name"] not in TOOLS:
                     return None
                 args = Arguments.model_validate_json(fn["arguments"])
+                telemetry.update(status="ok", tool=fn["name"])
                 return Decision(
                     **args.model_dump(),
                     tool=fn["name"],

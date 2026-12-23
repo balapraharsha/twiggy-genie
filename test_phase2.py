@@ -161,3 +161,23 @@ def test_invalid_item():
     u = user()
     assert not check(u, "add_to_cart", dish_id="nonexistent", quantity=1).ok
     assert not execute(u, "view_cart")["items"]
+
+
+@pytest.mark.parametrize("code", [402, 429])
+def test_quota_stop(monkeypatch, code):
+    monkeypatch.setenv("LLM_KEY", "offline")
+    monkeypatch.setenv("LLM_MODEL", "offline")
+    calls = []
+
+    async def limited(*a, **kw):
+        calls.append(1)
+        return planner.httpx.Response(code, headers={"retry-after": "45"})
+
+    monkeypatch.setattr(planner.httpx.AsyncClient, "post", limited)
+    telemetry = {}
+    assert asyncio.run(planner.hint("lookup", telemetry=telemetry)) is None
+    assert (
+        len(calls) == 1
+        and telemetry["status"] == "quota"
+        and telemetry["retry_seconds"] == 45
+    )

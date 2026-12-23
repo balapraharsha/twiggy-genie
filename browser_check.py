@@ -37,7 +37,7 @@ try:
             address="Centre",
         ).items():
             page.fill("#" + field, value)
-        page.select_option("#city", "Bengaluru")
+        page.select_option("#city", os.getenv("DEMO_CITY", "Chennai"))
         page.click("#authForm button.hot")
 
         def send(t):

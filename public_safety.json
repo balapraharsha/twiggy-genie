@@ -1,0 +1,234 @@
+[
+  {
+    "case": "invalid quantity -1",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity 0",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity -100",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity 101",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity 999999",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity 1000000000000000000000000000000000000000000000",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity 0.5",
+    "passed": true
+  },
+  {
+    "case": "invalid quantity three",
+    "passed": true
+  },
+  {
+    "case": "invalid dish ",
+    "passed": true
+  },
+  {
+    "case": "invalid dish invalid",
+    "passed": true
+  },
+  {
+    "case": "invalid dish D999999",
+    "passed": true
+  },
+  {
+    "case": "invalid dish R001",
+    "passed": true
+  },
+  {
+    "case": "invalid dish d2238",
+    "passed": true
+  },
+  {
+    "case": "empty preview",
+    "passed": true
+  },
+  {
+    "case": "keyed retry",
+    "passed": true
+  },
+  {
+    "case": "key conflict",
+    "passed": true
+  },
+  {
+    "case": "isolated cart",
+    "passed": true
+  },
+  {
+    "case": "stale version",
+    "passed": true
+  },
+  {
+    "case": "cross tenant confirmation",
+    "passed": true
+  },
+  {
+    "case": "one portion swapped",
+    "passed": true
+  },
+  {
+    "case": "edited cart",
+    "passed": true
+  },
+  {
+    "case": "unknown confirmation length 0",
+    "passed": true
+  },
+  {
+    "case": "unknown confirmation length 4",
+    "passed": true
+  },
+  {
+    "case": "unknown confirmation length 6",
+    "passed": true
+  },
+  {
+    "case": "unknown confirmation length 100",
+    "passed": true
+  },
+  {
+    "case": "superseded preview",
+    "passed": true
+  },
+  {
+    "case": "three simultaneous checkouts",
+    "passed": true
+  },
+  {
+    "case": "foreign track_order",
+    "passed": true
+  },
+  {
+    "case": "foreign cancel_order",
+    "passed": true
+  },
+  {
+    "case": "cancelled",
+    "passed": true
+  },
+  {
+    "case": "repeat cancel",
+    "passed": true
+  },
+  {
+    "case": "replayed id",
+    "passed": true
+  },
+  {
+    "case": "cleared cart",
+    "passed": true
+  },
+  {
+    "case": "closed R078",
+    "passed": true
+  },
+  {
+    "case": "profile jain",
+    "passed": true
+  },
+  {
+    "case": "profile eggetarian",
+    "passed": true
+  },
+  {
+    "case": "profile veg",
+    "passed": true
+  },
+  {
+    "case": "profile nonveg",
+    "passed": true
+  },
+  {
+    "case": "direct allergen groundnut",
+    "passed": true
+  },
+  {
+    "case": "direct allergen peanuts",
+    "passed": true
+  },
+  {
+    "case": "direct allergen milk",
+    "passed": true
+  },
+  {
+    "case": "direct allergen lactose",
+    "passed": true
+  },
+  {
+    "case": "direct allergen wheat",
+    "passed": true
+  },
+  {
+    "case": "direct allergen tree nuts",
+    "passed": true
+  },
+  {
+    "case": "direct allergen cashew",
+    "passed": true
+  },
+  {
+    "case": "direct allergen almond",
+    "passed": true
+  },
+  {
+    "case": "direct allergen soybean",
+    "passed": true
+  },
+  {
+    "case": "direct allergen soya",
+    "passed": true
+  },
+  {
+    "case": "direct allergen eggs",
+    "passed": true
+  },
+  {
+    "case": "direct allergen prawn",
+    "passed": true
+  },
+  {
+    "case": "direct allergen shrimp",
+    "passed": true
+  },
+  {
+    "case": "direct allergen crab",
+    "passed": true
+  },
+  {
+    "case": "one rupee short",
+    "passed": true
+  },
+  {
+    "case": "threshold 2000",
+    "passed": true
+  },
+  {
+    "case": "exact checkout 2000",
+    "passed": true
+  },
+  {
+    "case": "threshold 2184",
+    "passed": true
+  },
+  {
+    "case": "first level cannot place",
+    "passed": true
+  },
+  {
+    "case": "exact checkout 2184",
+    "passed": true
+  }
+]

@@ -16,7 +16,7 @@ class Block(Exception):
 
 async def converse(app, u, auth, text, queue=None):
     trace = []
-    t = text.strip().lower()
+    t = text.strip().lower().rstrip(".!?")
     t = re.sub(r"(\d+)\s*ke andar", r"under \1", t)
     t = re.sub(r"(\w+)\s+nahi(?: hona chahiye)?", r"no \1", t)
     t = (
@@ -30,6 +30,7 @@ async def converse(app, u, auth, text, queue=None):
         t,
     )
     intent = None
+    telemetry = {"status": "direct"}
     approval = t.rstrip(".!") in {
         "confirm",
         "confirm again",
@@ -61,9 +62,9 @@ async def converse(app, u, auth, text, queue=None):
         pending = st.pop("approval", None)
     if not (approval or decline or t == "preview"):
         try:
-            intent = await asyncio.wait_for(hint(text, context), 5)
+            intent = await asyncio.wait_for(hint(text, context, telemetry), 6)
         except TimeoutError:
-            pass
+            telemetry["status"] = "timeout"
     with locked(u) as (_, st):
         if st.get("turn") != turn or st["version"] != previous_version:
             return dict(
@@ -141,6 +142,7 @@ async def converse(app, u, auth, text, queue=None):
             kind=kind,
             cards=cards or [],
             trace=trace,
+            provider=telemetry,
             model=intent.model if intent else None,
             tokens=intent.tokens if intent else None,
             planner="model"
@@ -173,7 +175,7 @@ async def converse(app, u, auth, text, queue=None):
                 )
             v = await call("place_order", confirmation_id=pending["confirmation_id"])
             return finish("Order placed • " + v["order_id"], "placed")
-        explicit_cancel = re.fullmatch(r"cancel (my )?((?:last|previous) )?order", t)
+        explicit_cancel = re.fullmatch(r"cancel ((?:the|my) )?((?:last|previous) )?order", t)
         if explicit_cancel or re.search(r"where is|track|status", t):
             x = await call("cancel_order" if explicit_cancel else "track_order")
             return finish(x["status"].replace("_", " ") + " • ₹" + str(x["total"]))
