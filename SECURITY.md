@@ -19,3 +19,11 @@ A tool proposal cannot emit a checkout token or supply a dish ID. Chat requires 
 Treat the 30-minute invite as a secret. The browser removes its fragment after reading it. Sharing is explicit. Only the host can approve a five-minute review, and a high total needs renewed approval. Avoid sharing links or screenshots of carts publicly. Group limits and host checks supplement individual dietary checks. Catalogue labels cannot certify cross-contact safety.
 
 Browser recognition may send audio to the browser vendor. Prefer typing for sensitive details. Weather requests use a city estimate. Provider cooldown and caches are local to a worker. Distributed rate enforcement and an availability guarantee remain open.
+
+## Current request and evidence boundaries
+
+Production limits are per worker and per minute. Authentication and signup each allow 40 requests per source, evaluator creation allows 180, chat and stream share 40 per signed user, and commerce routes share 360 per signed user. Multiple workers can multiply these bounds. They protect routine traffic without providing global abuse prevention.
+
+The model has no approval function. The server checks the authenticated owner, current cart, version, expiry and confirmation level. Chat suggestions carry bounded trace facts. Logs contain request metadata or failure class and location. No raw model payload, authorization header or confirmation ID belongs in a shared report. Never rely on free text alone to express severe restrictions. Saved profile settings and food labels should be checked separately.
+
+Run python scan_history.py from the project root to scan all reachable Git objects, tracked and ordinary untracked files and root logs for recognized credential patterns. The local development signing file and Vercel configuration remain ignored. The scanner does not certify absence of unknown secrets. Review screenshots and exports manually before external publication.

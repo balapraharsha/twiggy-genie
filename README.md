@@ -11,6 +11,21 @@ The demo uses the official v1 catalogue and simulated orders. Create an account 
 
 ![Browser run showing a real catalogue preview](demo.png)
 
+## Current release · 24 December
+
+Read the [audit](AUDIT.md), [evaluation report](EVALUATION_REPORT.md), [judge quick start](docs/SUBMISSION.md), [MCP client guide](docs/MCP_CLIENT_GUIDE.md) and [technical lab](docs/TECHNICAL_MASTERY.md). The working service uses FastAPI, a bounded Groq planner, authenticated MCP and transactional PostgreSQL. Browser controls also call the same commerce logic directly. Exact actions can skip inference. Profile constraints are enforced again at checkout.
+
+|Evidence|Result|
+|---|---|
+|Released sample requests|28/40 production, 34/40 simulated noon. Separate genuine daylight cohort pending|
+|Live Hinglish|17/20 turn checks, including three mismatches due to a test expecting an over-budget quantity|
+|Additional conversations|30/30 local, 151 turns|
+|Local suites|124 tests passed on each of SQLite and PostgreSQL 14|
+|Public assertions|58 commerce, 22 discovery, 33 group checks|
+|Known limitations|Service windows, incomplete natural-language coverage, unverified physical voice hardware and finite free capacity|
+
+[Desktop view](docs/desktop.png) · [Mobile view](docs/mobile.png). For local signup, use a fictional address and new credentials. For real MCP clients connect to https://twiggy-genie-one-gilt.vercel.app/mcp with a fresh test token. Use the optional Disable memory command to turn off usual-order recall.
+
 ## Phase 2 results
 [Live report](live.json) · [CSV](live.csv) · [First pass](docs/first-pass.json) · [Six baseline failures](docs/failure-analysis.json) · [Public checks](public_safety.json)
 
@@ -83,4 +98,4 @@ Link a Vercel FastAPI project, attach free Neon PostgreSQL, set a generated rand
 
 LLM_KEY and LLM_MODEL configure the native function-calling planner. LLM_URL defaults to Groq. The provider receives the current request plus compact cart, diet, budget and recommendation context. Test model availability, privacy and cost before enabling it. Missing or failed inference falls back to rules. A new model requires fresh evaluation.
 
-Codex assisted with code, testing and documentation. Read [AI usage](AI_USAGE.md), [security boundaries](SECURITY.md), [traceability](PLAN.md) and the [audit](docs/AUDIT.md).
+Codex assisted with code, testing and documentation. Read [AI usage](AI_USAGE.md), [security boundaries](SECURITY.md), [traceability](PLAN.md) and the [audit](AUDIT.md).
