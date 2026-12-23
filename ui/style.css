@@ -1255,3 +1255,63 @@ article button {
 #orderInfo {
   overflow-wrap: anywhere;
 }
+
+/* Keep the primary action visible on typical laptop screens. */
+#authForm > img {
+  float: left;
+  width: 34px;
+  margin-right: 12px;
+}
+#authForm h2 {
+  margin: 0 0 16px;
+}
+#authForm label {
+  margin: 7px 0;
+}
+#profileFields .row {
+  gap: 14px;
+}
+#authForm .hot {
+  margin: 14px 0 8px;
+}
+@media (min-width: 600px) {
+  #modal:has(#profileFields:not([hidden])) {
+    width: min(620px, 94vw);
+  }
+  #modal:has(#profileFields:not([hidden])) #credentials,
+  #profileFields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  #profileFields .row {
+    display: contents;
+  }
+  #profileFields > label:nth-of-type(3),
+  #profileFields small {
+    grid-column: 1/-1;
+  }
+  #authForm button {
+    display: inline-flex;
+    width: auto;
+    min-width: 120px;
+    margin-right: 10px;
+  }
+}
+@media (max-width: 599px) {
+  #authForm input,
+  #authForm select {
+    padding: 7px 8px;
+  }
+  #authForm label {
+    gap: 2px;
+    margin: 5px 0;
+  }
+  #authForm > button {
+    display: inline-flex;
+    width: 48%;
+  }
+  #authForm .hot {
+    margin-right: 4%;
+  }
+}

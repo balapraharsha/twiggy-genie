@@ -191,6 +191,8 @@ function access(m) {
       .querySelectorAll("input,select")
       .forEach((x) => (x.disabled = hide));
   }
+  $("password").autocomplete =
+    m === "login" ? "current-password" : "new-password";
   $("error").textContent = "";
   $("modal").showModal();
 }
