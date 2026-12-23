@@ -10,7 +10,11 @@ checks = []
 
 def verify(label, condition):
     checks.append(dict(check=label, passed=bool(condition)))
-    Path("docs/browser-results.json").write_text(json.dumps(checks, indent=2))
+    Path(
+        "docs/assets/rehearsal/group.json"
+        if base.startswith("http://127.")
+        else "docs/browser-results.json"
+    ).write_text(json.dumps(checks, indent=2))
     if not condition:
         raise AssertionError(label)
 
@@ -64,15 +68,17 @@ with sync_playwright() as engine:
         return final
 
     h = onboard(base, 1380)
-    h.screenshot(path="docs/desktop.png")
-    h.click("#group summary")
+
+    h.click("nav [data-page=group]")
     click(h, "Open group")
     link = h.locator("#groupInfo input").input_value()
     verify("Invitation uses fragment only", link.startswith(base + "/#join="))
     g = onboard(link, 390)
     g.wait_for_selector("#groupInfo button")
+    g.click("#toggleNav")
+    g.click("nav [data-page=genie]")
     verify("Invite scrubbed", "#" not in g.url)
-    g.screenshot(path="docs/mobile.png")
+
     turn = chat(g, "Bhai kuch teekha veg dikhao 300 ke andar bina peanuts")
     verify(
         "Hinglish safe recommendation",
@@ -82,7 +88,11 @@ with sync_playwright() as engine:
             x["price"] <= 300 and "peanut" not in x["allergens"] for x in turn["cards"]
         ),
     )
-    verify("HTTPS tool trace", any(t["transport"] == "https" for t in turn["trace"]))
+    transport = "asgi" if base.startswith("http://127.") else "https"
+    verify(
+        transport + " tool trace",
+        any(t["transport"] == transport for t in turn["trace"]),
+    )
     verify(
         "Voice support aware",
         g.locator("#voice").is_visible()
@@ -93,11 +103,13 @@ with sync_playwright() as engine:
         ),
     )
     g.locator("#feed article button").first.click()
-    g.wait_for_selector("#cart .row")
+    g.wait_for_selector("#cart .row", state="attached")
     verify(
         "Mobile results fit",
         g.evaluate("document.documentElement.scrollWidth<=innerWidth"),
     )
+    g.click("#toggleNav")
+    g.click("nav [data-page=group]")
     click(g, "Share my cart")
     g.get_by_text("Withdraw cart").wait_for()
     click(h, "Review group")
@@ -106,6 +118,11 @@ with sync_playwright() as engine:
         "Combined preview before checkout",
         h.locator("#groupInfo b").inner_text().startswith("Combined total"),
     )
+    folder = Path(
+        "docs/assets/rehearsal" if transport == "asgi" else "docs/assets/service"
+    )
+    folder.mkdir(parents=True, exist_ok=True)
+    h.screenshot(path=str(folder / "group-review.png"))
     click(h, "Confirm group order")
     h.wait_for_selector("#live summary")
     verify(
@@ -118,6 +135,7 @@ with sync_playwright() as engine:
     verify(
         "Tracking cancellation", "CANCELLED" in h.locator("#chatStatus").inner_text()
     )
+    h.click("nav [data-page=genie]")
     weather = chat(h, "Suggest food for the weather")
     verify(
         "Weather is attributed or explicitly unavailable",

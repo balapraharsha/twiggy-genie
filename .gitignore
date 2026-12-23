@@ -4,12 +4,11 @@ env/
 .env*
 !.env.example
 *.db*
-data*
 *.log
 .key
 *.zip
 .vercel/
-.vercel
-.env*
+data/
 release/
-!.env.example
+node_modules/
+docs/assets/local/

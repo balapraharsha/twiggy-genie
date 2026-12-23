@@ -47,8 +47,7 @@ try:
         send("order something vegetarian under 500")
         page.get_by_text("Confirm order", exact=True).wait_for()
         assert "Open at search" in page.locator("#feed").inner_text()
-        if not os.getenv("BASE_URL"):
-            page.screenshot(path="demo.png")
+
         page.get_by_text("Confirm order", exact=True).click()
         page.wait_for_selector("#live summary")
         page.click("#live summary")

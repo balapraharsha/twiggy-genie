@@ -1,6 +1,6 @@
 """Run with BASE_URL pointed at an authorized Twiggy deployment."""
 
-import asyncio, os, httpx
+import asyncio, os, httpx, sys
 from client import connect
 
 
@@ -51,6 +51,19 @@ async def check():
                 return result["data"]
 
             results = await call("search_restaurants", max_price=250)
+            if "--inspect" in sys.argv:
+                assert not (await call("view_cart", second))["items"]
+                await call("get_menu", restaurant_id="R001")
+                await call("preview_order", ok=False)
+                await call("add_to_cart", ok=False, dish_id="unknown")
+                await call("place_order", ok=False, confirmation_id="not-issued")
+                await call("track_order", ok=False)
+                await call("cancel_order", ok=False)
+                assert not (await call("view_cart"))["items"]
+                print(
+                    "SDK contract and empty-account checks passed. No successful checkout attempted."
+                )
+                return
             assert results["matches"]
             assert all(
                 d["veg_type"] == "veg"

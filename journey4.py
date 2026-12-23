@@ -75,20 +75,24 @@ with sync_playwright() as pw:
     choice = next((i for i, d in enumerate(r["cards"]) if d["allergens"]), 0)
     d = r["cards"][choice]
     p.locator("#feed article button").nth(choice).click()
-    p.wait_for_selector("#cart .row")
+    p.wait_for_selector("#cart .row", state="attached")
     verify("Change quantity", say("Make it two")["kind"] == "confirm")
+    p.get_by_role("button", name="Not yet", exact=True).click()
+    p.wait_for_function("!document.querySelector('#compose .hot').disabled")
     verify(
         "Budget reduction blocks review", say("Keep it under 5")["kind"] == "blocked"
     )
     verify("Stale confirmation blocked", say("confirm")["kind"] == "clarify")
     if d["allergens"]:
+        p.click("#toggleNav")
         p.get_by_role("button", name="Profile", exact=True).click()
         p.fill("#allergens", d["allergens"][0])
         p.click("#authForm button.hot")
         p.wait_for_selector("#modal", state="hidden")
         p.wait_for_function(
-            'document.querySelector("#where").textContent.includes("1500")'
+            'document.querySelector("#limits").textContent.includes("1500")'
         )
+        p.keyboard.press("Escape")
         v = say("preview")
         verify(
             "New declared allergen blocks preview",
