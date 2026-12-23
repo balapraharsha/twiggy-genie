@@ -111,6 +111,7 @@ def evaluate(client, case):
             post("tools/cancel_order", order_id=history[0]["order_id"])
     return dict(
         id=case["id"],
+        cart_count=len(items),
         kind=kind,
         message=a["message"],
         planner=a.get("planner", "unknown"),
