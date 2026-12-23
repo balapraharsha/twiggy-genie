@@ -1,0 +1,106 @@
+[
+  {
+    "name": "Workspace 360",
+    "passed": true
+  },
+  {
+    "name": "Workspace 390",
+    "passed": true
+  },
+  {
+    "name": "Workspace 430",
+    "passed": true
+  },
+  {
+    "name": "Workspace 768",
+    "passed": true
+  },
+  {
+    "name": "Workspace 1024",
+    "passed": true
+  },
+  {
+    "name": "Workspace 1440",
+    "passed": true
+  },
+  {
+    "name": "Workspace 1920",
+    "passed": true
+  },
+  {
+    "name": "Fresh login",
+    "passed": true
+  },
+  {
+    "name": "Model or isolated rules",
+    "passed": true
+  },
+  {
+    "name": "Matching dishes",
+    "passed": true
+  },
+  {
+    "name": "Atomic substitution",
+    "passed": true
+  },
+  {
+    "name": "Withdrawn consent",
+    "passed": true
+  },
+  {
+    "name": "Budget",
+    "passed": true
+  },
+  {
+    "name": "Placed",
+    "passed": true
+  },
+  {
+    "name": "Cancelled",
+    "passed": true
+  },
+  {
+    "name": "Memory disabled",
+    "passed": true
+  },
+  {
+    "name": "Twelve misses",
+    "passed": true
+  },
+  {
+    "name": "Local filter",
+    "passed": true
+  },
+  {
+    "name": "Report 360",
+    "passed": true
+  },
+  {
+    "name": "Report 390",
+    "passed": true
+  },
+  {
+    "name": "Report 430",
+    "passed": true
+  },
+  {
+    "name": "Report 768",
+    "passed": true
+  },
+  {
+    "name": "Report 1024",
+    "passed": true
+  },
+  {
+    "name": "Report 1440",
+    "passed": true
+  },
+  {
+    "name": "Report 1920",
+    "passed": true
+  },
+  {
+    "name": "No uncaught client errors",
+    "passed": true
+  }
+]

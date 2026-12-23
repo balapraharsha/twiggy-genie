@@ -1,0 +1,138 @@
+{
+  "welcome": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "phone": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "tablet": {
+    "width": 820,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "signup": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "genie": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "mobile": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "mid": {
+    "width": 820,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "discover-view": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "orders-view": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "group-view": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "settings-view": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "genie-view": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "request": {
+    "model": "openai/gpt-oss-120b",
+    "planner": "model",
+    "kind": "blocked",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 894,
+      "input_tokens": 763,
+      "output_tokens": 131,
+      "tool": "search_restaurants"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "",
+          "cuisine": "",
+          "min_spice": 4,
+          "max_spice": 5,
+          "max_price": 300,
+          "max_eta": 9999
+        },
+        "ms": 103,
+        "response": {
+          "coverage": {
+            "restaurant": true,
+            "cuisine": true,
+            "open_matches": 0,
+            "compatible": 0,
+            "minimum": null
+          },
+          "open_count": 0
+        },
+        "dish_ids": [],
+        "result": "ok"
+      }
+    ]
+  },
+  "trace": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "night": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 1615,
+    "bytes": 14346
+  },
+  "evaluation": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 565,
+    "bytes": 4559
+  },
+  "evaluation-mobile": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 565,
+    "bytes": 4559
+  }
+}

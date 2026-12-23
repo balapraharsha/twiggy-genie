@@ -27,3 +27,7 @@ Production limits are per worker and per minute. Authentication and signup each 
 The model has no approval function. The server checks the authenticated owner, current cart, version, expiry and confirmation level. Chat suggestions carry bounded trace facts. Logs contain request metadata or failure class and location. No raw model payload, authorization header or confirmation ID belongs in a shared report. Never rely on free text alone to express severe restrictions. Saved profile settings and food labels should be checked separately.
 
 Run python scan_history.py from the project root to scan all reachable Git objects, tracked and ordinary untracked files and root logs for recognized credential patterns. The local development signing file and Vercel configuration remain ignored. The scanner does not certify absence of unknown secrets. Review screenshots and exports manually before external publication.
+
+## Browser controls
+
+The session bearer remains in sessionStorage and must be kept out of screenshots and logs. The invitation fragment is removed after reading it. The interface uses text nodes for untrusted fields, including inline emphasis and code. The memory preference affects recall, while the visual theme and speech locale are browser-local. Starting a new chat clears references and the pending approval but leaves the current cart and restrictions intact. On an interrupted request, reconcile cart and orders before retrying.

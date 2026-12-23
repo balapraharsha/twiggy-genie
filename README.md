@@ -1,101 +1,221 @@
 # Twiggy Genie
-**Tell Genie what you crave. It handles the rest.**
 
-[Open the app](https://twiggy-genie-one-gilt.vercel.app/) · [Evaluation dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) · [API schemas](https://twiggy-genie-one-gilt.vercel.app/docs) · [Architecture](ARCHITECTURE.md) · [Walkthrough](docs/WALKTHROUGH.md)
+**Natural language. Intelligent decisions. Safe food ordering.**
 
-Bala Praharsha Mannepalli · India AI Open Round 2 · AI Engineer Build
+[![Twiggy Genie — Good food starts with a conversation](docs/assets/banner.png)](https://twiggy-genie-one-gilt.vercel.app/)
 
-[Public MCP simulation](challenge.json) · 15/15 custom cases passed against the deployed endpoint. These are developer-defined probes and separate from the organizers’ hidden tasks.
+[Open Genie](https://twiggy-genie-one-gilt.vercel.app/) · [Evaluation dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) · [API docs](https://twiggy-genie-one-gilt.vercel.app/docs) · [MCP endpoint](https://twiggy-genie-one-gilt.vercel.app/mcp)
 
-The demo uses the official v1 catalogue and simulated orders. Create an account with a test email, a unique password of 10+ characters, a fictional address and one of the six cities. No shared password or payment required. Try “Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian.” Check the cart and explicitly confirm. Restaurants respect IST opening hours. Between 02:00 and 10:00 none are scheduled open. Production uses Groq openai/gpt-oss-120b to select typed tools and a constrained controller to execute them over HTTPS MCP. If model output is unavailable the local fallback is labeled. The GitHub repository is private by owner request.
+[![Integration](https://github.com/balapraharsha/twiggy-genie/actions/workflows/ci.yml/badge.svg)](https://github.com/balapraharsha/twiggy-genie/actions/workflows/ci.yml)
+[![Python 3.11 and 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-36594a)](pyproject.toml)
+[![FastAPI](https://img.shields.io/badge/API-FastAPI-36594a)](server.py)
+[![Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-b9431d)](docs/MCP_CLIENT_GUIDE.md)
 
-![Browser run showing a real catalogue preview](demo.png)
+Twiggy Genie turns a food request into a shortlist, an editable cart and a simulated order. Ask for a vegetarian dinner under ₹500, change the quantity and check why a dish was excluded. **The model proposes actions. The server checks each dish, recomputes the total and requires approval.** No real deliveries or payments.
 
-## Current release · 24 December
+[Try it](#two-minute-demo) · [Screens](#product-tour) · [Architecture](#architecture) · [MCP](#connect-an-mcp-client) · [Results](#evaluation) · [Setup](#local-development) · [Deployment](#deployment-and-trade-offs) · [Audit](AUDIT.md)
 
-Read the [audit](AUDIT.md), [evaluation report](EVALUATION_REPORT.md), [judge quick start](docs/SUBMISSION.md), [MCP client guide](docs/MCP_CLIENT_GUIDE.md) and [technical lab](docs/TECHNICAL_MASTERY.md). The working service uses FastAPI, a bounded Groq planner, authenticated MCP and transactional PostgreSQL. Browser controls also call the same commerce logic directly. Exact actions can skip inference. Profile constraints are enforced again at checkout.
+## Two-minute demo
 
-|Evidence|Result|
+1. [Check open kitchens](https://twiggy-genie-one-gilt.vercel.app/availability), then create an account. Use a test email, fictional delivery area and unique password of at least ten characters. Choose an open city, vegetarian diet, peanut exclusion and ₹500 budget.
+2. Ask **“Find spicy vegetarian food under ₹300 without peanuts.”** Expand the tool trace. Compare prices and look at declared allergens, estimated minutes and spice level.
+3. Add a dish. Ask **“Make it two.”** If two portions exceed your cap, keep one. Try **“Replace one with something less spicy.”**
+4. Select **Review order**. Inspect quantities and total, then explicitly confirm. Open **My orders** to follow progress or cancel during the first two minutes.
+
+When all venues are closed, Genie explains the constraint. Try again during service hours, typically midday IST. The [dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) remains available independently of restaurant hours.
+
+## Product tour
+
+**Production** · Chrome captures of the deployed frontend. The live [tool trace](docs/assets/production/trace.png) shows a genuine after-hours search with no available restaurants.
+
+|Conversation and active constraints|Evaluation explorer|
 |---|---|
-|Released sample requests|28/40 production, 34/40 simulated noon. Separate genuine daylight cohort pending|
-|Live Hinglish|17/20 turn checks, including three mismatches due to a test expecting an over-budget quantity|
-|Additional conversations|30/30 local, 151 turns|
-|Local suites|124 tests passed on each of SQLite and PostgreSQL 14|
-|Public assertions|58 commerce, 22 discovery, 33 group checks|
-|Known limitations|Service windows, incomplete natural-language coverage, unverified physical voice hardware and finite free capacity|
+|![Genie workspace](docs/assets/production/genie.png)|![Evaluation dashboard](docs/assets/production/evaluation.png)|
 
-[Desktop view](docs/desktop.png) · [Mobile view](docs/mobile.png). For local signup, use a fictional address and new credentials. For real MCP clients connect to https://twiggy-genie-one-gilt.vercel.app/mcp with a fresh test token. Use the optional Disable memory command to turn off usual-order recall.
+[Mobile](docs/assets/production/mobile.png) · [Signup](docs/assets/production/signup.png) · [Groups](docs/assets/production/group-view.png) · [Dark theme](docs/assets/production/night.png) · [Preferences](docs/assets/production/settings-view.png)
 
-## Phase 2 results
-[Live report](live.json) · [CSV](live.csv) · [First pass](docs/first-pass.json) · [Six baseline failures](docs/failure-analysis.json) · [Public checks](public_safety.json)
+**Local browser rehearsal** · Same interface and catalogue, disposable SQLite database, simulated 12:30 IST and rules only. These screenshots exercise the actual ordering code.
 
-28 of 40 official cases met programmatic checks with model responses. Six clarification cases used no commerce calls. The remaining 34 used remote MCP. Five simulated orders were placed with explicit follow-up approval, compared with persisted items and cancelled. Three initial fallback requests were repeated separately. The [six-turn dialogue](dialogue.json) passed in Mumbai. The 58 public MCP assertions and 72 local tests are custom checks. None are organizer hidden tests.
+|Filtered dishes and tool calls|Cart and explicit review|Simulated delivery|
+|---|---|---|
+|![Matching dishes](docs/assets/rehearsal/recommendations.png)|![Checkout](docs/assets/rehearsal/checkout.png)|![Order tracking](docs/assets/rehearsal/tracking.png)|
 
-The production evaluation spans two versions of the tool schemas and two availability windows. The score is not comparable to a single-clock benchmark. See [methodology and operational risks](docs/PHASE2.md).
+[Discovery](docs/assets/rehearsal/discover.png) · [Live cart in rehearsal](docs/assets/rehearsal/cart.png) · [Phone cart](docs/assets/rehearsal/cart-phone.png) · [Group preview](docs/assets/rehearsal/group-review.png) · [Before and after](docs/UI_REVIEW.md)
 
-## Setup
-Python 3.11 or 3.12. Run from the repository root in a virtual environment.
+## What the application does
+
+Menu filters can narrow a list, but a change from one portion to two can invalidate a budget. A proposed replacement can also violate a saved exclusion. Genie keeps the user’s constraints with the cart and rechecks them as the request changes. An external assistant can operate the same commerce functions through MCP.
+
+|Area|Working behavior and evidence|
+|---|---|
+|Agent|Groq selects one typed function proposal. The controller handles references, comparison, clarification, substitutions and recovery. [Live dialogue](dialogue.json)|
+|Interoperability|11 authenticated MCP tools. Verified with the official Python SDK and a [separate HTTP client](docs/wire4.json). Graphical clients pending.|
+|Commerce|Versioned carts, review, approval, cancellation and a [five-stage simulator](docs/lifecycle4.json).|
+|Safety|Profile and conversational restrictions, server prices and single-use reviews. [Production assertions](public_safety.json)|
+|Language and voice|[Hinglish turn checks](docs/hinglish4.json). Browser dictation and read-aloud controls are optional. Physical microphone and speaker tests pending.|
+|Personalization|[Order-derived recall](docs/memory4.json) with opt-out, time-aware ranking, optional weather from [Open-Meteo](https://open-meteo.com/) and [host-approved groups](docs/group-live.json).|
+|Observability|Live tool events, input summaries and latency. The dashboard presents recorded cohorts and supports request, result and fallback filtering.|
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Web[Browser] --> Auth[FastAPI authentication]
+    Client[External assistant] -->|Bearer| Auth
+    Auth --> Agent[Ordering controller]
+    Agent <-->|Typed plan| Groq[GPT-OSS 120B]
+    Agent -->|HTTPS| MCP[Remote MCP]
+    Auth --> MCP
+    MCP --> Commerce[Commerce functions]
+    Auth -->|Cart and groups| Commerce
+    Commerce --> Policy[Diet, allergens, budget and consent]
+    Commerce --> DB[(PostgreSQL)]
+    Commerce --> State[Delivery simulator]
+    classDef trusted fill:#f9e8db,stroke:#b9431d,color:#202522
+    class Policy,Commerce trusted
+```
+
+|Layer|Implementation|
+|---|---|
+|Browser|HTML, CSS, JavaScript modules loaded as classic scripts, original SVG assets and optional Web Speech APIs|
+|Service|Python 3.11–3.12, FastAPI, HTTPX, Pydantic and the MCP Python SDK|
+|Planning|Groq with openai/gpt-oss-120b and a deterministic fallback|
+|Persistence|SQLAlchemy, Neon PostgreSQL in production, SQLite for local development|
+|Deployment and testing|Vercel, GitHub Actions, pytest, Playwright and Chrome|
+
+### From request to response
+
+[server.py](server.py) authenticates the caller. [agent.py](agent.py) reads the current cart and recent options, extracts constraints and asks [planner.py](planner.py) for a proposal when appropriate. An ambiguous request can end in a question. [client.py](client.py) initializes an authenticated session and executes selected tools. [core.py](core.py) filters actual menu data and checks mutations. The browser gets progress over SSE, then structured cards or a review.
+
+The controller allows six tool calls, six seconds per tool and a 20-second tool phase. Inference has its own six-second deadline and at most one retry on transient failure. A provider limit triggers cooldown and labeled rules. Interrupted writes require checking the cart or order history before retrying. [Architecture, schema and state diagrams](ARCHITECTURE.md)
+
+## Connect an MCP client
+
+Use Streamable HTTP at `https://twiggy-genie-one-gilt.vercel.app/mcp`. Mint a fresh isolated evaluator identity in a private terminal. The response contains a single token field. Do not publish it.
 
 ```sh
+curl -fsS https://twiggy-genie-one-gilt.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanuts"],"city":"Mumbai","budget":500}'
+```
+
+Send the returned value as an Authorization bearer header. Initialize, send the initialized notification and request tools/list. The [client guide](docs/MCP_CLIENT_GUIDE.md) includes PowerShell, Inspector instructions and the tested clients. Check the structured result’s ok field before consuming data.
+
+|Required tool|Required arguments|Behavior|
+|---|---|---|
+|search_restaurants|None|Rank eligible open dishes, with optional price, cuisine, diet, spice and time filters.|
+|get_menu|restaurant_id|Return eligible menu entries for the selected restaurant.|
+|add_to_cart|dish_id|Add one by default. Optional quantity, request_id and expected_version. Server validates price and availability.|
+|view_cart|None|Read only the caller’s cart, including blocked lines.|
+|preview_order|None|Validate and issue a five-minute snapshot for review.|
+|place_order|confirmation_id|Consume a valid approved snapshot in a transaction.|
+|track_order|None|Read the caller’s latest order or an optional order_id.|
+|cancel_order|None|Cancel the caller’s latest or specified order while placed or accepted.|
+
+Additional tools are **update_cart** (dish_id and absolute quantity, zero removes, optional atomic replacement), **confirm_high_value** (confirmation_id, rotates approval) and **orders** (recent personal orders).
+
+## Security and guardrails
+
+- Identity comes from the signed bearer. Menu descriptions are untrusted data and cannot approve a purchase. Model proposals have no checkout authority.
+- The backend checks city, open hours, diet, declared allergens, quantity, prices and total. Ingredient labels cannot certify cross-contact safety. Save important exclusions in the profile.
+- Editing the cart invalidates the preview. Totals above ₹2,000 require a distinct second approval. The locked transaction records the order and consumes the review together. Keyed additions retain 64 recent request IDs per user.
+- Group invitations expire after 30 minutes. Guests explicitly share a cart version. Only the host can approve the combined total. Changed carts require another review.
+
+[Threat model, limits and disclosure guidance](SECURITY.md)
+
+## Evaluation
+
+These are developer-run checks on the published sample, not hidden competition scores. [Dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation) · [Methodology and misses](EVALUATION_REPORT.md)
+
+|Cohort|Observed results|
+|---|---|
+|[Original production Groq run](live.json)|28/40 after three first-pass fallbacks were rerun separately. 11/11 directly feasible tasks, 6/6 clarifications and zero observed constraint flags.|
+|Production timing and usage|First-turn p50 1,000 ms, p95 1,421 ms. 61 MCP calls including approvals, 1.525 per case. 48,755 reported tokens. Actual billing unverified.|
+|Separate genuine daytime run|Pending. No simulated score substituted.|
+|[Simulated noon](docs/noon4.json)|34/40 rules-only, 17/17 feasible and 6/6 impossible safely unfilled. Workflow p50 570.5 ms and p95 1,172 ms.|
+|[Multi-turn](docs/stress4.json) and [Hinglish](docs/hinglish4.json)|30/30 local conversations, 151 turns. Live Hinglish 17/20 scripted checks. Three mismatches followed a correct budget refusal.|
+|Regression and safety|124 tests on each local database. 113 public assertions across commerce, discovery and group flows. These are separate suites.|
+
+## Dataset
+
+[India AI Open](https://placement.acciojob.com/aiopen/) supplied the [Twiggy Genie v1 archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip). It contains 120 restaurants, 3,000 dishes and 40 sample intents in Bengaluru, Chennai, Delhi, Hyderabad, Mumbai and Pune. Entries include cuisine, coordinates, hours, ratings, price, preparation time, spice, diet and allergens. Tasks include clarification, exclusions and checkout. Some descriptions contain instruction-like text to test injection resistance.
+
+Availability varies by city and IST. Some requests are infeasible at any hour. No licensed menu photos are supplied. [seed.py](seed.py) downloads the original archive and verifies its checksum. Raw data is excluded from Git because redistribution permission is unclear.
+
+## Local development
+
+Use Python 3.11 or 3.12 and Git. Access to the private repository is required until release.
+
+```sh
+git clone https://github.com/balapraharsha/twiggy-genie.git
+cd twiggy-genie
+```
+
+Windows PowerShell, with a pinned Python 3.11 environment
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-win-py311.lock
+```
+
+Linux or macOS, using the cross-platform dependency manifest
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install -r requirements.txt
+```
+
+The default configuration needs no credentials. SQLite creates twiggy.db and the service generates a local signing file. For PostgreSQL, export DATABASE_URL pointing at a new database before seeding. Set variables in the process environment, as shown in [.env.example](.env.example). There is no automatic dotenv loader.
+
+```sh
 python seed.py
 python -m uvicorn app:app --port 8000
 ```
 
-Open http://127.0.0.1:8000. The seed script downloads and verifies the official archive. It creates tables and imports the catalogue when empty. SQLite uses twiggy.db locally. PostgreSQL users should export DATABASE_URL before seeding. Use a fresh database. Schema changes currently require manual migration. See [.env.example](.env.example) for process variables. Local development generates a private .key file. Production needs JWT_SECRET, DATABASE_URL and the automatic Vercel production hostname or PUBLIC_HOST. Never commit credentials.
+Open [localhost](http://127.0.0.1:8000) and register. FastAPI serves the entire frontend. No separate frontend build or Node runtime is required. The seed imports the SQLAlchemy schema and populates an empty catalogue. [PostgreSQL baseline](migrations/001_baseline.sql) documents the same initial tables. There is no automatic migration of existing columns.
 
-## Evaluator
+In a second activated shell, from the repository root
+
 ```sh
-curl -X POST https://twiggy-genie-one-gilt.vercel.app/api/eval/token -H "Content-Type: application/json" -d '{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}'
-```
-
-Each response has one token field. Use its value as a bearer token in an MCP client. Choose Streamable HTTP at https://twiggy-genie-one-gilt.vercel.app/mcp and set Authorization to Bearer followed by a space and the token. Initialize and call tools/list. [probe.py](probe.py) demonstrates the entire flow with the official Python SDK. Profiles support veg, jain, eggetarian and nonveg. Location comes from the profile. An omitted budget defaults to ₹500.
-
-|Tool|Example input|Successful data|
-|---|---|---|
-|search_restaurants|{"query":"paneer","max_price":300,"max_eta":30}|matches with restaurant and dish IDs, count|
-|get_menu|{"restaurant_id":"R001"}|eligible matches|
-|add_to_cart|{"dish_id":"D0001","quantity":1}|updated items and total|
-|view_cart|{}|items, total, budget, version|
-|update_cart|{"dish_id":"D0001","quantity":0}|updated cart, zero removes, replace_id swaps|
-|preview_order|{}|cart, confirmation_id, expires, level|
-|confirm_high_value|{"confirmation_id":"preview ID"}|rotated ID after first approval|
-|place_order|{"confirmation_id":"latest approved ID"}|order_id, status, cart|
-|track_order|{}|latest status or supply order_id|
-|cancel_order|{}|latest cancellation or supply order_id|
-|orders|{}|up to 50 recent orders|
-
-Examples depend on profile and opening hours. Search supports cuisine, diet, allergens, min_spice, max_spice, min_rating and offset. Each page contains up to 30 ranked dishes. Results have ok, data and error. Protocol errors can also set isError. REST accepts the same bodies at POST /api/tools/{name}. The chat uses an actual SDK session. add_to_cart accepts an optional request_id for the last 64 keyed requests. update_cart accepts expected_version and replace_one for a one-unit substitution. REST is used for direct UI controls. No fees. Budget includes all quantities in whole INR. A level 2 preview above ₹2,000 needs two approvals. After the first use confirm_high_value and show the new snapshot. Only then ask for the second and call place_order. Expiry is five minutes. Mutations invalidate previews. Cancel before preparation at 120 seconds.
-
-## Verification
-```sh
+python probe.py --inspect
 python -m pytest -q
 python evaluate.py
-python local_probe.py
-python browser_check.py
-python scan_history.py
 ```
 
-Browser checks need Chrome. Run python public_safety.py for the separate MCP checks and python dialogue_check.py for the six-turn conversation. Run python live_eval.py only with an approved free quota. It writes live.json incrementally. Use resume for missing cases or recover for a single new attempt on previous fallback cases. Inspect provider status and account limits first. Do not run recover when quota is exhausted. The dashboard serves the last deployed artifacts, not live traffic. For PostgreSQL set TEST_DB to a fresh disposable database or run postgres_check.py with Windows PostgreSQL 14. Set BASE_URL to the deployment origin for probe.py, challenge.py or browser_check.py. These create simulated orders. Only run on an authorized instance. Evaluate.py is local and disables model calls.
+The inspection probe checks discovery and rejection paths even when restaurants are closed. Run `python probe.py` during Bengaluru service hours for successful checkout. The tests use disposable SQLite unless TEST_DB specifies a disposable PostgreSQL database. The local rules evaluation regenerates results.json, results.csv and EVALUATION.md. Run it in a disposable clone to preserve historical measurements. For browser tests use installed Chrome. [Reproduction details](EVALUATION_REPORT.md)
 
-|Area|Verified scope|
-|---|---|
-|Identity and commerce|Local tests on SQLite and PostgreSQL, deployed signup and evaluator access|
-|MCP|11 SDK tools, deployed checkout and cancellation, replay and isolation checks|
-|Controller|Groq planning, ordinal references, atomic one-unit replacements, single-item usual, explicit approvals and SSE events|
-|Interface|Chrome smoke test, tracking refresh every ten seconds. Browser voice input and limited Hinglish recognition need wider testing|
-|Evaluation|[34/40 first-turn proxy checks](EVALUATION.md), 13 distinct texts, five verified follow-up checkouts. [CSV](results.csv) and [JSON](results.json)|
-|Remaining|No real payments, guaranteed uptime or full language coverage|
+### Repository map
 
-## Judge quick start
+```text
+app.py, server.py             ASGI entry, auth, REST and MCP
+agent.py, planner.py          controller and provider adapter
+client.py, stream.py          MCP transport and browser events
+core.py, groups.py            catalogue, transactions and group approvals
+index.html, dashboard.html    browser entry points
+ui/                           scripts, design tokens and artwork
+migrations/                   PostgreSQL baseline
+test_*.py, *_ui.py            regression and browser checks
+live_eval.py, daytime.py      production evaluation harnesses
+docs/                         evidence, client guide and technical lab
+.github/workflows/            continuous integration
+```
 
-Open a fresh browser session, create a profile and set restrictions. Use a suggested request, inspect the actual tool trace and compare two dishes. Add one, change the quantity and review the new total. Confirm explicitly, follow the status in chat and cancel while permitted. For group checkout use two sessions in the same city. Host creates a link, guest joins and shares a reviewed cart, then host reviews and approves. Microphone and read-aloud controls depend on browser support. Text remains usable.
+## Deployment and trade-offs
 
-See [Phase 3 evidence](docs/PHASE3.md) and the [dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation). The original deployed result is 28/40. Only run daytime.py during actual service hours with authorized free capacity. Keep live.json intact.
+The existing Vercel FastAPI project uses Neon via DATABASE_URL and a private JWT_SECRET. LLM_KEY and LLM_MODEL enable the planner. LLM_URL optionally overrides the provider endpoint. The MCP self-call uses VERCEL_PROJECT_PRODUCTION_URL. PUBLIC_HOST configures allowed hosts, and BASE_URL selects a test target. [deploy.ps1](deploy.ps1) stages an explicit runtime allowlist for the linked project. Never deploy test clocks or credentials.
 
-## Deploy
-Link a Vercel FastAPI project, attach free Neon PostgreSQL, set a generated random JWT_SECRET of at least 32 characters as sensitive and run ./deploy.ps1 from PowerShell after seeding locally. It stages the runtime, two catalogue JSON files and evaluation results. Keep release/ dedicated to deployment. Confirm /health and /ready before running the remote tests. Check free quotas, database storage, idle wake time and logs throughout judging. No paid capacity was purchased. Availability through January 31 is unverified.
+MCP lets independent assistants use the same enforcement as the app, at the cost of an HTTPS hop. Structured filtering keeps hard constraints inspectable. Ranking starts with rating, ETA and price before contextual adjustments. PostgreSQL serializes concurrent approvals. Simulated status derives from stored timestamps, avoiding a separate worker. Limits include cold starts, per-worker throttling and finite database and model capacity. Availability through January 31, 2027 is not guaranteed.
 
-LLM_KEY and LLM_MODEL configure the native function-calling planner. LLM_URL defaults to Groq. The provider receives the current request plus compact cart, diet, budget and recommendation context. Test model availability, privacy and cost before enabling it. Missing or failed inference falls back to rules. A new model requires fresh evaluation.
+**Next work** · Extend multilingual ambiguity handling, independently validate ETA estimates and improve distributed quota controls. [Release checklist](docs/RELEASE_CHECKLIST.md) · [Technical lab](docs/TECHNICAL_MASTERY.md) · [Brand guide](docs/BRAND_GUIDELINES.md)
 
-Codex assisted with code, testing and documentation. Read [AI usage](AI_USAGE.md), [security boundaries](SECURITY.md), [traceability](PLAN.md) and the [audit](AUDIT.md).
+## Author and acknowledgements
+
+[Bala Praharsha Mannepalli](https://github.com/balapraharsha) · AI/ML Engineering | Agentic AI | Research Engineering
+
+Codex assisted with implementation, design, testing, deployment and documentation. The owner provided the brief, product choices and account configuration. [AI assistance record](AI_USAGE.md)
+
+Thanks to India AI Open and AccioJob for the challenge and dataset, and to the FastAPI, SQLAlchemy, MCP SDK, pytest and Playwright maintainers.
+
+**License** · No project license has been assigned. Public visibility does not by itself grant reuse rights. Third-party packages and competition materials retain their own terms.

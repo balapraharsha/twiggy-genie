@@ -1,0 +1,56 @@
+{
+  "welcome": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "phone": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "tablet": {
+    "width": 820,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "signup": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "genie": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "mobile": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "mid": {
+    "width": 820,
+    "overflow": 0,
+    "domMs": 442,
+    "bytes": 29870
+  },
+  "evaluation": {
+    "width": 1440,
+    "overflow": 0,
+    "domMs": 292,
+    "bytes": 9410
+  },
+  "evaluation-mobile": {
+    "width": 390,
+    "overflow": 0,
+    "domMs": 292,
+    "bytes": 9410
+  }
+}

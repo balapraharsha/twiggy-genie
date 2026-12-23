@@ -19,3 +19,7 @@ Codex wrote the group coordinator, context and recovery changes, interface updat
 ## Phase 4
 
 Codex reproduced the chat defects, edited the controller and UI, expanded the benchmark and CI, ran the SDK and independent wire client, used isolated Chrome sessions and produced the rubric simulations and technical lab. The owner supplied objectives and constraints and authorized the existing free configuration. No specific source file has been confirmed as personally reviewed by the owner. Hardware testing, interview answers and the owner's ability to reproduce the design remain unassessed. See docs/TECHNICAL_MASTERY.md for the assessment plan.
+
+## Portfolio and brand pass
+
+The owner supplied the design briefs, competition goals and publishing restrictions. Codex authored the bowl mark, geometric illustrations, SVG paths, interface code, documentation, evaluation views and browser checks. Chrome captured the screenshots. The isolated rehearsal uses real controller and database operations at a fixed test hour with inference disabled. It is labeled separately from production. No human authorship, hardware test or personal source review is inferred from this workflow.

@@ -1,0 +1,48 @@
+{
+  "before": {
+    "version": "13.9.1",
+    "time": "2026-12-23T22:53:40.831Z",
+    "url": "https://twiggy-genie-one-gilt.vercel.app/",
+    "form": "mobile",
+    "categories": {
+      "performance": 1,
+      "accessibility": 0.88,
+      "best-practices": 0.96
+    },
+    "metrics": {
+      "largest-contentful-paint": 966.7280000000001,
+      "total-byte-weight": 9864,
+      "first-contentful-paint": 966.7280000000001,
+      "total-blocking-time": 90
+    }
+  },
+  "production": {
+    "version": "13.9.1",
+    "time": "2026-12-23T23:12:18.920Z",
+    "url": "https://twiggy-genie-one-gilt.vercel.app/",
+    "form": "mobile",
+    "categories": {
+      "performance": 0.99,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "metrics": {
+      "largest-contentful-paint": 1133.424,
+      "total-byte-weight": 29965,
+      "first-contentful-paint": 1133.424,
+      "total-blocking-time": 95.5
+    }
+  },
+  "axe": [
+    "landing []",
+    "signup []",
+    "genie []",
+    "group []",
+    "settings []",
+    "discover []",
+    "orders []",
+    "dark []",
+    "reportDark []",
+    "report []"
+  ]
+}
