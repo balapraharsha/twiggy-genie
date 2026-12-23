@@ -50,6 +50,13 @@ async def invalid(req, e):
     return JSONResponse({"detail": "Invalid fields"}, 422)
 
 
+@app.exception_handler(s.exc.SQLAlchemyError)
+async def unavailable(req, e):
+    return JSONResponse(
+        {"detail": "Storage unavailable. Check orders before retrying."}, 503
+    )
+
+
 @app.exception_handler(ValueError)
 async def problem(req, e):
     return JSONResponse({"detail": str(e)}, 400)
@@ -58,6 +65,11 @@ async def problem(req, e):
 @app.middleware("http")
 async def auth(req: Request, next):
     path = req.url.path
+    if len(limits) > 512:
+        minute = int(time.time() / 60)
+        for bucket in tuple(limits):
+            if bucket[-1] < minute:
+                del limits[bucket]
     if path in ["/api/login", "/api/signup", "/api/eval/token"]:
         bucket = (req.client.host, path, int(time.time() / 60))
         limits[bucket] += 1
@@ -172,7 +184,7 @@ def me(req: Request):
 @app.put("/api/me")
 def save(req: Request, data: Profile):
     with locked(req.state.uid) as (_, st):
-        st.update(profile=data.model_dump(), rules={})
+        st.update(profile=data.model_dump(), rules={}, suggestions=[], focus=None)
         changed(st)
         return cart(st, False)
 
@@ -243,8 +255,13 @@ def get_menu(ctx: Context, restaurant_id: str) -> Result:
 
 
 @tool
-def add_to_cart(ctx: Context, dish_id: str, quantity: Qty = 1) -> Result:
-    """Increment a dish quantity. Do not retry blindly."""
+def add_to_cart(
+    ctx: Context,
+    dish_id: str,
+    quantity: Qty = 1,
+    request_id: Annotated[str, Field(min_length=8, max_length=80)] | None = None,
+) -> Result:
+    """Increment dish quantity. Reuse request_id for retries within the last 64 keyed adds."""
     return invoke("add_to_cart", locals())
 
 
@@ -254,8 +271,10 @@ def update_cart(
     dish_id: str,
     quantity: Annotated[int, Field(ge=0, le=100)],
     replace_id: str | None = None,
+    replace_one: bool = False,
+    expected_version: int | None = None,
 ) -> Result:
-    """Set absolute quantity, zero removes. Optional replace_id removes an old dish atomically."""
+    """Set absolute quantity, zero removes. Optional replace_id swaps a whole line or one unit with replace_one=true."""
     return invoke("update_cart", locals())
 
 

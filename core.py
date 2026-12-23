@@ -14,6 +14,9 @@ db = s.create_engine(
         "postgresql://", "postgresql+psycopg://"
     ),
     pool_pre_ping=True,
+    pool_size=3,
+    max_overflow=2,
+    pool_timeout=4,
 )
 meta = s.MetaData()
 C = s.Column
@@ -205,6 +208,7 @@ def reason(d, p):
     if a and (
         a - set(aliases)
         or not isinstance(d.get("allergens"), list)
+        or any(v not in aliases for v in d["allergens"])
         or a.intersection(d["allergens"])
     ):
         return "Allergen conflict or unknown metadata"
@@ -215,6 +219,7 @@ def policy(st):
     rules = st["rules"]
     p["budget"] = min(p["budget"], rules.get("budget", p["budget"]))
     p["allergens"] = p["allergens"] + rules.get("allergens", [])
+    p["max_eta"] = rules.get("max_eta", 9999)
     for diet in ["jain", "veg", "eggetarian", "nonveg"]:
         if diet in (p["diet"], rules.get("diet")):
             p["diet"] = diet
@@ -229,6 +234,12 @@ def cart(st, check=True):
     for k, n in st["items"].items():
         d = dishes.get(k)
         error = reason(d, p)
+        if (
+            not error
+            and d["prep_minutes"] + eta(restaurants[d["restaurant_id"]], p)
+            > p["max_eta"]
+        ):
+            error = "Delivery estimate exceeds your time limit"
         if error and check:
             raise ValueError(error)
         total += n * d["price"]
@@ -288,7 +299,7 @@ def execute(u, action, **args):
                         continue
                     if (
                         d["price"] > min(p["budget"], args.get("max_price", 10**6))
-                        or minutes > args.get("max_eta", 9999)
+                        or minutes > min(p["max_eta"], args.get("max_eta", 9999))
                         or not args.get("min_spice", 1)
                         <= d["spice_level"]
                         <= args.get("max_spice", 5)
@@ -312,7 +323,39 @@ def execute(u, action, **args):
         if action in ("update_cart", "add_to_cart"):
             k = args["dish_id"]
             n = args["quantity"]
-            if args.get("replace_id"):
+            request_id = args.get("request_id")
+            if request_id:
+                ledger = st.setdefault("recent_adds", {})
+                if request_id in ledger:
+                    if ledger[request_id] != [k, n]:
+                        raise ValueError(
+                            "Request ID previously used with different arguments"
+                        )
+                    return cart(st, False)
+                ledger[request_id] = [k, n]
+                if len(ledger) > 64:
+                    ledger.pop(next(iter(ledger)))
+            if (
+                k not in dishes
+                or type(n) != int
+                or n < 0
+                or (action == "add_to_cart" and not n)
+            ):
+                raise ValueError("Invalid dish or quantity")
+            if (
+                args.get("expected_version") is not None
+                and args["expected_version"] != st["version"]
+            ):
+                raise ValueError("Cart changed. Review it first.")
+            if args.get("replace_one"):
+                old = args.get("replace_id")
+                if old == k or not st["items"].get(old) or n != 1:
+                    raise ValueError("Choose one existing item to replace")
+                st["items"][old] -= 1
+                if not st["items"][old]:
+                    del st["items"][old]
+                n += st["items"].get(k, 0)
+            elif args.get("replace_id"):
                 if not st["items"].pop(args["replace_id"], None):
                     raise ValueError("Missing original item")
             if action == "add_to_cart":
@@ -379,5 +422,5 @@ def execute(u, action, **args):
             )
         )
         changed(st)
-        st.update(items={}, rules={})
+        st.update(items={}, rules={}, suggestions=[], focus=None)
         return dict(order_id=oid, status="PLACED", **snap)
