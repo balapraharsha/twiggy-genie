@@ -89,6 +89,22 @@
     </p>
   </section>
   <section>
+    <h2>Hinglish · production · 24 Dec 2026 IST</h2>
+    <p>17/20 turn checks passed across four conversations. The test expected
+      two ₹272 items under a ₹400 cap. The agent kept one, causing three
+      mismatches. Zero observed safety flags.</p>
+    <p>GPT-OSS 120B · 14 valid plans · 4 direct actions · 2 HTTP 400 fallbacks ·
+      0 retries · 13,656 reported tokens · 26 MCP calls (2,149 ms combined).</p>
+    <small>Chat through cart and order reads, excluding setup and pacing.
+      Median 1,679.5 ms · p95 1,875 ms. Measured before routing explicit
+      removal and cancellation directly.</small>
+  </section>
+  <section>
+    <h2>Local stress test · simulated noon</h2>
+    <p>30/30 conversations · 151 turns · 187 in-process MCP calls.
+      SQLite and deterministic rules. No live inference.</p>
+  </section>
+  <section>
     <h2>Independent checks</h2>
     <div id="extra"></div>
     <p>

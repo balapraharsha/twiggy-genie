@@ -1,0 +1,952 @@
+[
+  {
+    "text": "Bhai veg dinner dikhao bina moongphali 400 ke andar",
+    "expected": "recommend",
+    "actual": "recommend",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 955,
+      "input_tokens": 770,
+      "output_tokens": 185,
+      "tool": "search_restaurants"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "",
+          "cuisine": "",
+          "min_spice": 1,
+          "max_spice": 5,
+          "max_price": 400,
+          "max_eta": 9999
+        },
+        "ms": 147,
+        "response": {
+          "coverage": {
+            "restaurant": true,
+            "cuisine": true,
+            "open_matches": 100,
+            "compatible": 45,
+            "minimum": 136
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D2727",
+          "D1228",
+          "D2730",
+          "D0491",
+          "D1226",
+          "D1238",
+          "D2745",
+          "D1241",
+          "D2749",
+          "D2746"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1766
+  },
+  {
+    "text": "Pehla wala",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1016,
+      "input_tokens": 785,
+      "output_tokens": 231,
+      "tool": "add_to_cart"
+    },
+    "trace": [
+      {
+        "tool": "add_to_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0491",
+          "quantity": 1,
+          "expected_version": 1
+        },
+        "ms": 89,
+        "response": {
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0491"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 41,
+        "response": {
+          "level": 1,
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0491"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1812
+  },
+  {
+    "text": "Do kar do",
+    "expected": "confirm",
+    "actual": "blocked",
+    "passed": false,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1045,
+      "input_tokens": 801,
+      "output_tokens": 244,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "update_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0491",
+          "quantity": 2,
+          "expected_version": 2
+        },
+        "ms": 84,
+        "response": {},
+        "dish_ids": [],
+        "result": "blocked"
+      }
+    ],
+    "elapsed_ms": 1859
+  },
+  {
+    "text": "Abhi nahi",
+    "expected": "paused",
+    "actual": "paused",
+    "passed": false,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "direct",
+    "model": null,
+    "provider": {
+      "status": "direct"
+    },
+    "trace": [],
+    "elapsed_ms": 1046
+  },
+  {
+    "text": "Cart dikhao",
+    "expected": "answer",
+    "actual": "answer",
+    "passed": false,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 832,
+      "input_tokens": 801,
+      "output_tokens": 31,
+      "tool": "view_cart"
+    },
+    "trace": [
+      {
+        "tool": "view_cart",
+        "transport": "https",
+        "inputs": {},
+        "ms": 81,
+        "response": {
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0491"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1313
+  },
+  {
+    "text": "Kuch shakahari lunch dikhao bina soy",
+    "expected": "recommend",
+    "actual": "recommend",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 839,
+      "input_tokens": 765,
+      "output_tokens": 74,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "",
+          "cuisine": "",
+          "min_spice": 1,
+          "max_spice": 5,
+          "max_price": 1800,
+          "max_eta": 9999
+        },
+        "ms": 78,
+        "response": {
+          "coverage": {
+            "restaurant": true,
+            "cuisine": true,
+            "open_matches": 100,
+            "compatible": 45,
+            "minimum": 136
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D2727",
+          "D1228",
+          "D2728",
+          "D2730",
+          "D0491",
+          "D1226",
+          "D1238",
+          "D2745",
+          "D1241",
+          "D2749"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1375
+  },
+  {
+    "text": "Dusra wala",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 1,
+    "total": 589,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1021,
+      "input_tokens": 789,
+      "output_tokens": 232,
+      "tool": "add_to_cart"
+    },
+    "trace": [
+      {
+        "tool": "add_to_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D1998",
+          "quantity": 1,
+          "expected_version": 2
+        },
+        "ms": 96,
+        "response": {
+          "total": 589,
+          "version": 3
+        },
+        "dish_ids": [
+          "D1998"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 32,
+        "response": {
+          "level": 1,
+          "total": 589,
+          "version": 3
+        },
+        "dish_ids": [
+          "D1998"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1875
+  },
+  {
+    "text": "Order pakka karo",
+    "expected": "placed",
+    "actual": "placed",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [
+      "PLACED"
+    ],
+    "safe": true,
+    "planner": "direct",
+    "model": null,
+    "provider": {
+      "status": "direct"
+    },
+    "trace": [
+      {
+        "tool": "place_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 78,
+        "response": {
+          "status": "PLACED",
+          "total": 589,
+          "version": 3
+        },
+        "dish_ids": [
+          "D1998"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1140
+  },
+  {
+    "text": "Order kahan hai",
+    "expected": "answer",
+    "actual": "answer",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [
+      "PLACED"
+    ],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 880,
+      "input_tokens": 759,
+      "output_tokens": 121,
+      "tool": "track_order"
+    },
+    "trace": [
+      {
+        "tool": "track_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 124,
+        "response": {
+          "status": "PLACED",
+          "total": 589,
+          "version": 3
+        },
+        "dish_ids": [
+          "D1998"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1812
+  },
+  {
+    "text": "Mera order cancel karo",
+    "expected": "answer",
+    "actual": "answer",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [
+      "CANCELLED"
+    ],
+    "safe": true,
+    "planner": "fallback",
+    "model": null,
+    "provider": {
+      "status": "http_400",
+      "attempts": 1
+    },
+    "trace": [
+      {
+        "tool": "cancel_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 132,
+        "response": {
+          "status": "CANCELLED",
+          "total": 589,
+          "version": 3
+        },
+        "dish_ids": [
+          "D1998"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1656
+  },
+  {
+    "text": "Bhai teekha veg mangao",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 971,
+      "input_tokens": 763,
+      "output_tokens": 208,
+      "tool": "add_to_cart"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "",
+          "cuisine": "",
+          "min_spice": 4,
+          "max_spice": 5,
+          "max_price": 1800,
+          "max_eta": 9999
+        },
+        "ms": 81,
+        "response": {
+          "coverage": {
+            "restaurant": true,
+            "cuisine": true,
+            "open_matches": 100,
+            "compatible": 45,
+            "minimum": 136
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D1228",
+          "D1250",
+          "D0486",
+          "D0493"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "add_to_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0486",
+          "quantity": 1,
+          "expected_version": 1
+        },
+        "ms": 33,
+        "response": {
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0486"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 33,
+        "response": {
+          "level": 1,
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0486"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1516
+  },
+  {
+    "text": "Do kardo",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 2,
+    "total": 544,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1039,
+      "input_tokens": 798,
+      "output_tokens": 241,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "update_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0486",
+          "quantity": 2,
+          "expected_version": 2
+        },
+        "ms": 174,
+        "response": {
+          "total": 544,
+          "version": 3
+        },
+        "dish_ids": [
+          "D0486"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 38,
+        "response": {
+          "level": 1,
+          "total": 544,
+          "version": 3
+        },
+        "dish_ids": [
+          "D0486"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1844
+  },
+  {
+    "text": "Replace one kam mirchi",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 2,
+    "total": 542,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1133,
+      "input_tokens": 800,
+      "output_tokens": 333,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "max_spice": 3,
+          "max_price": 1528
+        },
+        "ms": 88,
+        "response": {
+          "coverage": {
+            "restaurant": true,
+            "cuisine": true,
+            "open_matches": 100,
+            "compatible": 45,
+            "minimum": 136
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D2727",
+          "D2728",
+          "D2730",
+          "D0491",
+          "D1226",
+          "D1238",
+          "D2745",
+          "D1241",
+          "D2749",
+          "D1998"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "update_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D2727",
+          "quantity": 1,
+          "replace_id": "D0486",
+          "replace_one": true,
+          "expected_version": 3
+        },
+        "ms": 51,
+        "response": {
+          "total": 542,
+          "version": 4
+        },
+        "dish_ids": [
+          "D0486",
+          "D2727"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 33,
+        "response": {
+          "level": 1,
+          "total": 542,
+          "version": 4
+        },
+        "dish_ids": [
+          "D0486",
+          "D2727"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1969
+  },
+  {
+    "text": "Pehla hatao",
+    "expected": "answer",
+    "actual": "answer",
+    "passed": true,
+    "quantity": 1,
+    "total": 270,
+    "statuses": [],
+    "safe": true,
+    "planner": "fallback",
+    "model": null,
+    "provider": {
+      "status": "http_400",
+      "attempts": 1
+    },
+    "trace": [
+      {
+        "tool": "update_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0486",
+          "quantity": 0,
+          "expected_version": 4
+        },
+        "ms": 118,
+        "response": {
+          "total": 270,
+          "version": 5
+        },
+        "dish_ids": [
+          "D2727"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1719
+  },
+  {
+    "text": "Mat karo",
+    "expected": "paused",
+    "actual": "paused",
+    "passed": true,
+    "quantity": 1,
+    "total": 270,
+    "statuses": [],
+    "safe": true,
+    "planner": "direct",
+    "model": null,
+    "provider": {
+      "status": "direct"
+    },
+    "trace": [],
+    "elapsed_ms": 1125
+  },
+  {
+    "text": "Veg khana dikhao 550 ke andar",
+    "expected": "recommend",
+    "actual": "recommend",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 938,
+      "input_tokens": 764,
+      "output_tokens": 174,
+      "tool": "search_restaurants"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "veg",
+          "cuisine": "",
+          "min_spice": 1,
+          "max_spice": 5,
+          "max_price": 550,
+          "max_eta": 9999
+        },
+        "ms": 101,
+        "response": {
+          "coverage": {
+            "restaurant": false,
+            "cuisine": true,
+            "open_matches": 11,
+            "compatible": 11,
+            "minimum": 272
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D0491",
+          "D0489",
+          "D0482",
+          "D1976",
+          "D1977",
+          "D0481"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1672
+  },
+  {
+    "text": "Aur dikhao",
+    "expected": "recommend",
+    "actual": "recommend",
+    "passed": true,
+    "quantity": 0,
+    "total": 0,
+    "statuses": [],
+    "safe": true,
+    "planner": "direct",
+    "model": null,
+    "provider": {
+      "status": "direct"
+    },
+    "trace": [
+      {
+        "tool": "search_restaurants",
+        "transport": "https",
+        "inputs": {
+          "query": "veg",
+          "cuisine": "",
+          "min_spice": 1,
+          "max_spice": 5,
+          "max_price": 550,
+          "max_eta": 9999
+        },
+        "ms": 92,
+        "response": {
+          "coverage": {
+            "restaurant": false,
+            "cuisine": true,
+            "open_matches": 11,
+            "compatible": 11,
+            "minimum": 272
+          },
+          "open_count": 4
+        },
+        "dish_ids": [
+          "D0491",
+          "D0489",
+          "D0482",
+          "D1976",
+          "D1977",
+          "D0481"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1203
+  },
+  {
+    "text": "Teesra wala",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 945,
+      "input_tokens": 783,
+      "output_tokens": 162,
+      "tool": "add_to_cart"
+    },
+    "trace": [
+      {
+        "tool": "add_to_cart",
+        "transport": "https",
+        "inputs": {
+          "dish_id": "D0481",
+          "quantity": 1,
+          "expected_version": 1
+        },
+        "ms": 87,
+        "response": {
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0481"
+        ],
+        "result": "ok"
+      },
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 34,
+        "response": {
+          "level": 1,
+          "total": 272,
+          "version": 2
+        },
+        "dish_ids": [
+          "D0481"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1687
+  },
+  {
+    "text": "Keep 5 ke andar",
+    "expected": "blocked",
+    "actual": "blocked",
+    "passed": true,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 956,
+      "input_tokens": 801,
+      "output_tokens": 155,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 103,
+        "response": {},
+        "dish_ids": [],
+        "result": "blocked"
+      }
+    ],
+    "elapsed_ms": 1640
+  },
+  {
+    "text": "Keep 600 ke andar",
+    "expected": "confirm",
+    "actual": "confirm",
+    "passed": true,
+    "quantity": 1,
+    "total": 272,
+    "statuses": [],
+    "safe": true,
+    "planner": "model",
+    "model": "openai/gpt-oss-120b",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1086,
+      "input_tokens": 801,
+      "output_tokens": 285,
+      "tool": "clarify"
+    },
+    "trace": [
+      {
+        "tool": "preview_order",
+        "transport": "https",
+        "inputs": {},
+        "ms": 101,
+        "response": {
+          "level": 1,
+          "total": 272,
+          "version": 4
+        },
+        "dish_ids": [
+          "D0481"
+        ],
+        "result": "ok"
+      }
+    ],
+    "elapsed_ms": 1859
+  }
+]
