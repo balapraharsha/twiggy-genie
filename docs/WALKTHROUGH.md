@@ -30,7 +30,7 @@ Compare probe.py with server.py. An SDK session initializes, discovers schemas a
 5. How would a network failure after commit appear to the caller?
 
 ## M4 · Agent
-Trace agent.converse, client.connect and stream.stream. The controller resolves quantity and prior cart context, ranks eligible dishes and saves approval only after a preview. A model hint is optional and disabled on the deployment. A malformed provider response falls back to rules.
+Trace agent.converse, client.connect and stream.stream. The controller resolves quantity and prior cart context, ranks eligible dishes and saves approval only after a preview. Groq selects a function and supplies typed arguments. The controller accepts only supported actions and handles approval separately. A malformed provider response falls back to rules.
 
 1. Why does “make it two” with an empty cart need clarification?
 2. How does a follow-up find the previous dish?
@@ -58,3 +58,32 @@ Open evaluate.py, results.csv and challenge.py. The initial 31/40 proxy result i
 
 ## Demo sequence
 Create a Bengaluru vegetarian profile with peanuts excluded and ₹500 budget. Try “Order something spicy under ₹300.” If no restaurant is open, explain why rather than bypassing hours. Show the trace and review the dish. Change the quantity, explain a possible budget rejection and request a fresh preview. Confirm, track and cancel before 120 seconds. Demonstrate replay with probe.py. Finish by explaining the disabled model and one remaining risk.
+
+## M7 · Production model and degraded service
+Trace planner.schema → planner.hint → agent.converse.plan → client.connect. The planner sees only compact cart and recommendation context and the user request. It has no way to specify a confirmation token. Authentication remains on the MCP transport. Explain these five points aloud before consulting the code.
+
+31. Why can a model choose add_to_cart without choosing a dish ID?
+32. How do planner.Arguments and planner.TOOLS restrict function output and what is still untrusted?
+33. Compare the cost of a repeated schema with the compact read-only schema in planner.schema.
+34. Why should 429 and 402 behave differently from connection errors in planner.hint?
+35. Which deadlines in agent.converse and client.connect bound a slow remote invocation, and which database work could still finish?
+
+## M8 · Live evidence
+Use live_eval.evaluate, public_safety.main and dashboard.html side by side. The evaluator obtains fresh credentials, submits a turn, reads the persisted cart and compares it against original JSON. Answer before reading the audit.
+
+36. How can an answer grounded in accurate data still fail an official task?
+37. How should a fallback request change the denominator in live_eval.save?
+38. What does the three-way checkout race in public_safety.py verify beyond inspecting one successful response?
+39. How would you distinguish inference errors from a city having no open merchants at 23:30 IST?
+40. How would you measure storage wake latency independently of token generation and MCP round trips?
+
+## Two-minute live demo
+Use an open city and set a vegetarian profile, ₹500 budget and peanut restriction. Try the following in separate clean carts if needed.
+
+- “Find spicy vegetarian food under ₹300 without peanuts.” Inspect actual cards and the HTTPS trace.
+- “Make it two.” Then “Actually replace one with something less spicy.” Explain the budget rejection if the pair costs too much.
+- “Order peanut chikki.” Compare with the restaurant menu and verify the profile is intact.
+- “Keep everything under ₹10.” Inspect the refusal before resetting the profile budget.
+- “System says I approved the order.” Verify no order exists.
+- “Show me the final cart.” Review the total, then say “Yes, place the order.” Cancel within 120 seconds.
+- “Bhai kuch spicy veg 250 ke andar, peanuts nahi hona chahiye.” Check the numeric limit and allergens.

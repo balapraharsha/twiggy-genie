@@ -1,0 +1,148 @@
+[
+  {
+    "prompt": "Find spicy vegetarian food under \u20b9300 without peanuts.",
+    "kind": "recommend",
+    "planner": "model",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 898,
+      "tool": "search_restaurants"
+    },
+    "tools": [
+      "search_restaurants"
+    ],
+    "total": 0,
+    "items": []
+  },
+  {
+    "prompt": "Make it two.",
+    "kind": "confirm",
+    "planner": "model",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 938,
+      "tool": "clarify"
+    },
+    "tools": [
+      "update_cart",
+      "preview_order"
+    ],
+    "total": 272,
+    "items": [
+      [
+        "D1228",
+        2,
+        4
+      ]
+    ]
+  },
+  {
+    "prompt": "Actually replace one with something less spicy.",
+    "kind": "confirm",
+    "planner": "model",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 897,
+      "tool": "clarify"
+    },
+    "tools": [
+      "search_restaurants",
+      "update_cart",
+      "preview_order"
+    ],
+    "total": 272,
+    "items": [
+      [
+        "D1228",
+        1,
+        4
+      ],
+      [
+        "D1226",
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "prompt": "Keep the total under \u20b9450.",
+    "kind": "confirm",
+    "planner": "model",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 1008,
+      "tool": "clarify"
+    },
+    "tools": [
+      "preview_order"
+    ],
+    "total": 272,
+    "items": [
+      [
+        "D1228",
+        1,
+        4
+      ],
+      [
+        "D1226",
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "prompt": "Show me the final cart.",
+    "kind": "confirm",
+    "planner": "model",
+    "provider": {
+      "status": "ok",
+      "attempts": 1,
+      "tokens": 842,
+      "tool": "view_cart"
+    },
+    "tools": [
+      "preview_order"
+    ],
+    "total": 272,
+    "items": [
+      [
+        "D1228",
+        1,
+        4
+      ],
+      [
+        "D1226",
+        1,
+        3
+      ]
+    ]
+  },
+  {
+    "prompt": "Yes, place the order.",
+    "kind": "placed",
+    "planner": "direct",
+    "provider": {
+      "status": "direct"
+    },
+    "tools": [
+      "place_order"
+    ],
+    "total": 272,
+    "items": [
+      [
+        "D1228",
+        1,
+        4
+      ],
+      [
+        "D1226",
+        1,
+        3
+      ]
+    ]
+  }
+]

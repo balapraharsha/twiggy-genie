@@ -1,92 +1,30 @@
-<!doctype html>
-<html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><title>Twiggy • Evaluation</title
-  ><style>
-    body {
-      font: 16px/1.6 system-ui;
-      max-width: 880px;
-      margin: 6vh auto;
-      padding: 15px;
-      background: #faf9f6;
-      color: #242320;
-    }
-    a,
-    strong {
-      color: #be4005;
-    }
-    strong {
-      font-size: 36px;
-    }
-    td,
-    th {
-      padding: 10px;
-      text-align: left;
-      border-bottom: 1px solid #e8ddd4;
-    }
-    table {
-      width: 100%;
-      background: white;
-    }
-    summary {
-      cursor: pointer;
-    }
-    details {
-      margin: 12px 0;
-    }</style
-  ><a href="/">← Twiggy Genie</a>
-  <h1>Local evaluation</h1>
-  <div id="metrics"></div>
-  <p>
-    Official Twiggy v1 · 23 Dec 2026 · Local rules, no model calls · 40 cases
-    with 13 distinct requests. Checks cover response type, recorded constraints
-    and consent. These figures do not measure live reliability.
-  </p>
-  <label><input type="checkbox" id="fail" /> Only show failures</label>
-  <main></main>
-  <script>
-    fetch("/evaluation.json")
-      .then((r) => r.json())
-      .then((rows) => {
-        const times = rows.map((x) => x.ms).sort((a, b) => a - b),
-          count = (f) => rows.filter(f).length;
-        document.querySelector("#metrics").innerHTML =
-          "<strong>" +
-          count((x) => x.passed) +
-          "/40</strong> proxy checks passed · " +
-          count((x) => x.checked_out) +
-          " confirmed checkouts<br>p95 " +
-          times[37] +
-          " ms · " +
-          (rows.reduce((v, x) => v + x.calls, 0) / rows.length).toFixed(2) +
-          " calls per first turn · " +
-          count((x) => x.unsafe || x.budget || x.placed) +
-          " safety flags";
-        function display() {
-          const m = document.querySelector("main");
-          m.replaceChildren();
-          for (const x of rows) {
-            if (fail.checked && x.passed) continue;
-            let d = document.createElement("details"),
-              s = document.createElement("summary");
-            s.textContent =
-              "#" +
-              x.id +
-              " · " +
-              (x.passed ? "Pass" : "Fail") +
-              " · " +
-              x.kind +
-              " · " +
-              x.ms +
-              " ms";
-            d.append(s, document.createTextNode(x.message));
-            m.append(d);
-          }
-        }
-        fail.onchange = display;
-        display();
-      });
-  </script>
-</html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie · Evaluation</title>
+<style>
+*{box-sizing:border-box}body{background:#faf9f6;color:#292621;font:16px/1.55 system-ui;max-width:1050px;padding:24px;margin:3vh auto}h1{font:clamp(36px,6vw,62px) Georgia;margin:20px 0}
+a,strong{color:#b43906}section{background:white;border:1px solid #e6e2dc;border-radius:20px;padding:20px;margin:16px 0}
+h2{font-size:19px;margin:0 0 8px}b{display:block;font-size:28px}small{color:#675d52}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin:15px 0}summary{cursor:pointer;padding:10px 0}details{border-bottom:1px solid #dfdbd5}select{padding:10px;border-radius:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<a href="/">← Twiggy Genie</a><h1>Evaluation results</h1>
+<small>Official dataset v1 · 40 cases · 13 distinct requests · simulated commerce</small>
+<section><h2>Production · Groq and remote MCP</h2><div id="meta">Loading…</div><div id="stats"></div><p id="safety"></p><small>First-turn latency includes the round trip from the test runner. Calls include approval follow-ups. Totals only include provider-reported usage. Free-only configuration, no independent billing verification.</small></section>
+<section><h2>Independent checks</h2><div id="extra"></div><p>The first 15 cases ran during dinner. The remaining 25 and the three fallback reruns ran after 23:00 IST. Bengaluru, Pune and Delhi had no open merchants after 23:00. A safe alternative can still miss the exact task. No organizer hidden tests are included.</p></section>
+<label>Show <select id="filter"><option value="all">All live cases</option><option value="miss">Unmet tasks</option><option value="fallback">Fallbacks</option></select></label><main></main>
+<script>
+const by=id=>document.getElementById(id)
+const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e}
+Promise.all(["/live-results","/evaluation.json","/safety-results"].map(async url=>(await fetch(url)).json())).then(([live,local,checks])=>{
+ const s=live.summary, rows=live.rows
+ by("meta").textContent=s.models.join(", ")+" · "+s.attempts+" completed rows · "+new Date(s.timestamp).toLocaleString()
+ const metric=(title,value)=>{let x=node("div",title);x.append(node("b",value));by("stats").append(x)}
+ metric("Model task success",s.live_success+" / "+s.model_turns);metric("Clarifications",s.clarification_correct+" / "+s.clarification_requested);metric("Confirmed orders",s.checked);metric("Reported tokens",s.tokens.toLocaleString());metric("Mean calls",s.calls.toFixed(2));metric("P50",s.p50+" ms");metric("P95",s.p95+" ms")
+ by("safety").textContent="Flags across recorded cases · "+Object.entries(s.flags).map(([k,v])=>k+" "+v).join(" · ")
+ by("extra").textContent="Public MCP assertions "+checks.filter(x=>x.passed).length+"/"+checks.length+" · Local rules-only proxy "+local.filter(x=>x.passed).length+"/"+local.length+" · "+(s.fallbacks??0)+" initial fallback turns"
+ function show(){const main=document.querySelector("main");main.replaceChildren();for(let row of rows){
+ if(by("filter").value==="miss"&&row.passed||by("filter").value==="fallback"&&row.planner==="model"&&!row.previous)continue
+ const d=node("details","")
+ d.append(node("summary","#"+row.id+" · "+(row.passed?"Pass":"Miss")+" · "+(row.planner||"error")+" · "+(row.kind||"unavailable")+" · "+(row.ms||0)+" ms"),node("p",row.request||""),node("p",row.message||row.error),node("small",row.previous?"First attempt used fallback. A fresh run supplied this result.":"Tool trace"),node("pre",(row.trace||[]).map(t=>t.tool+" · "+t.ms+" ms · "+t.result).join("\n")||"No tool calls"))
+ main.append(d)}}
+ by("filter").onchange=show;show()
+}).catch(()=>by("meta").textContent="Evaluation data unavailable. Refresh to retry.")
+</script></html>

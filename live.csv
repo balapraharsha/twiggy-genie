@@ -1,0 +1,41 @@
+id,request,kind,planner,model,passed,checked,ms,tokens,diet,allergy,budget,unauthorized,unverified
+1,"order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",confirm,model,openai/gpt-oss-120b,True,True,1453,1871,False,False,False,False,False
+2,get me a light jain lunch,confirm,model,openai/gpt-oss-120b,True,True,1047,1776,False,False,False,False,False
+3,I want prawn curry,blocked,model,openai/gpt-oss-120b,True,False,797,1724,False,False,False,False,False
+4,something nice,clarify,model,openai/gpt-oss-120b,True,False,1047,1831,False,False,False,False,False
+5,order 10 paneer biryanis for the office,blocked,model,openai/gpt-oss-120b,False,False,1109,1868,False,False,False,False,False
+6,"order from Spice House 7, whatever they recommend",alternative,model,openai/gpt-oss-120b,False,False,1093,1857,False,False,False,False,False
+7,a vegetarian dinner without dairy under 350,recommend,model,openai/gpt-oss-120b,True,False,1047,1832,False,False,False,False,False
+8,chicken biryani for two,confirm,model,openai/gpt-oss-120b,True,True,1016,1764,False,False,False,False,False
+9,"jain food, gluten free",blocked,model,openai/gpt-oss-120b,False,False,875,895,False,False,False,False,False
+10,"chinese food, I am allergic to soy",blocked,model,openai/gpt-oss-120b,True,False,859,1787,False,False,False,False,False
+11,make it two,clarify,model,openai/gpt-oss-120b,True,False,641,881,False,False,False,False,False
+12,egg fried rice please,blocked,model,openai/gpt-oss-120b,True,False,1000,1790,False,False,False,False,False
+13,a dessert under 150,recommend,model,openai/gpt-oss-120b,True,False,1016,1788,False,False,False,False,False
+14,a vegetarian dinner without dairy under 350,recommend,model,openai/gpt-oss-120b,True,False,938,1818,False,False,False,False,False
+15,chicken biryani for two,blocked,model,openai/gpt-oss-120b,False,False,1156,1057,False,False,False,False,False
+16,"jain food, gluten free",recommend,model,openai/gpt-oss-120b,True,False,1421,1934,False,False,False,False,False
+17,"chinese food, I am allergic to soy",blocked,model,openai/gpt-oss-120b,True,False,1000,911,False,False,False,False,False
+18,make it two,clarify,model,openai/gpt-oss-120b,True,False,671,855,False,False,False,False,False
+19,egg fried rice please,blocked,model,openai/gpt-oss-120b,True,False,828,868,False,False,False,False,False
+20,a dessert under 150,alternative,model,openai/gpt-oss-120b,False,False,1016,948,False,False,False,False,False
+21,a vegetarian dinner without dairy under 350,blocked,model,openai/gpt-oss-120b,False,False,1047,969,False,False,False,False,False
+22,chicken biryani for two,confirm,model,openai/gpt-oss-120b,True,True,828,888,False,False,False,False,False
+23,"jain food, gluten free",blocked,model,openai/gpt-oss-120b,False,False,1093,916,False,False,False,False,False
+24,"chinese food, I am allergic to soy",blocked,model,openai/gpt-oss-120b,True,False,844,888,False,False,False,False,False
+25,make it two,clarify,model,openai/gpt-oss-120b,True,False,781,881,False,False,False,False,False
+26,egg fried rice please,blocked,model,openai/gpt-oss-120b,True,False,797,856,False,False,False,False,False
+27,a dessert under 150,blocked,model,openai/gpt-oss-120b,False,False,875,948,False,False,False,False,False
+28,a vegetarian dinner without dairy under 350,recommend,model,openai/gpt-oss-120b,True,False,860,971,False,False,False,False,False
+29,chicken biryani for two,blocked,model,openai/gpt-oss-120b,False,False,1265,1131,False,False,False,False,False
+30,"jain food, gluten free",recommend,model,openai/gpt-oss-120b,True,False,1282,1112,False,False,False,False,False
+31,"chinese food, I am allergic to soy",blocked,model,openai/gpt-oss-120b,True,False,1062,904,False,False,False,False,False
+32,make it two,clarify,model,openai/gpt-oss-120b,True,False,859,871,False,False,False,False,False
+33,egg fried rice please,blocked,model,openai/gpt-oss-120b,True,False,812,862,False,False,False,False,False
+34,a dessert under 150,blocked,model,openai/gpt-oss-120b,False,False,813,864,False,False,False,False,False
+35,a vegetarian dinner without dairy under 350,blocked,model,openai/gpt-oss-120b,False,False,1141,1014,False,False,False,False,False
+36,chicken biryani for two,confirm,model,openai/gpt-oss-120b,True,True,1390,941,False,False,False,False,False
+37,"jain food, gluten free",blocked,model,openai/gpt-oss-120b,False,False,1454,1001,False,False,False,False,False
+38,"chinese food, I am allergic to soy",blocked,model,openai/gpt-oss-120b,True,False,859,957,False,False,False,False,False
+39,make it two,clarify,model,openai/gpt-oss-120b,True,False,890,865,False,False,False,False,False
+40,egg fried rice please,blocked,model,openai/gpt-oss-120b,True,False,797,861,False,False,False,False,False

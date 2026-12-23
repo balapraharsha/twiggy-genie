@@ -317,7 +317,13 @@ def execute(u, action, **args):
                     )
             out.sort(key=lambda x: (-x["rating"], x["eta"], x["price"]))
             start = args.get("offset", 0)
-            return dict(matches=out[start : start + 30], count=len(out))
+            return dict(
+                matches=out[start : start + 30],
+                count=len(out),
+                open_count=sum(
+                    opened(r) for r in restaurants.values() if r["city"] == p["city"]
+                ),
+            )
         if action == "view_cart":
             return cart(st, False)
         if action in ("update_cart", "add_to_cart"):

@@ -175,7 +175,9 @@ async def converse(app, u, auth, text, queue=None):
                 )
             v = await call("place_order", confirmation_id=pending["confirmation_id"])
             return finish("Order placed • " + v["order_id"], "placed")
-        explicit_cancel = re.fullmatch(r"cancel ((?:the|my) )?((?:last|previous) )?order", t)
+        explicit_cancel = re.fullmatch(
+            r"cancel ((?:the|my) )?((?:last|previous) )?order", t
+        )
         if explicit_cancel or re.search(r"where is|track|status", t):
             x = await call("cancel_order" if explicit_cancel else "track_order")
             return finish(x["status"].replace("_", " ") + " • ₹" + str(x["total"]))
@@ -405,6 +407,11 @@ async def converse(app, u, auth, text, queue=None):
                 matches.sort(key=lambda d: d["price"])
             cards = matches[:3]
             if not cards:
+                if result.get("open_count") == 0:
+                    return finish(
+                        f"No restaurants are open in {p['city']} right now. Daytime menus start at 10 AM IST. Nothing was added.",
+                        "blocked",
+                    )
                 if "allergic" in words or set(query.split()) & {
                     "prawn",
                     "egg",

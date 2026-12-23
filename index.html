@@ -660,9 +660,12 @@
       };
       speech.onend = () => (mic.textContent = "Mic");
     }
-    api("cities").then((c) =>
-      c.forEach((x) => $("city").add(new Option(x, x))),
-    );
+    fetch("/availability").then(r=>r.json()).then(counts=>{
+ const city=$("city")
+ for(const [name,count] of Object.entries(counts))city.add(new Option(name+" · "+count+" open",name))
+ if(user?.profile)city.value=user.profile.city
+ else if(!counts[city.value])city.value=Object.keys(counts).find(c=>counts[c])||city.value
+}).catch(()=>api("cities").then(c=>c.forEach(x=>$("city").add(new Option(x,x)))))
     if (token)
       refresh(true).catch(() => {
         sessionStorage.clear();

@@ -8,3 +8,6 @@ No independent line-by-line review, rehearsal or personal mastery by Bala has be
 
 ## Release notes
 The public copy uses a GitHub noreply address. Commit timestamps, subjects and file trees were compared with the local originals before publication. The public simulation in challenge.json was designed and run by Codex. It does not represent organizer results. The developer explicitly requested keeping the model disabled. The initial Chrome automation targeted the microphone after dictation was introduced. A separate UI timing bug could swallow fast confirmation clicks. The current test selects Send and the UI renders confirmation after cart synchronization. The fresh production Chrome flow then passed.
+
+## Phase 2
+Bala requested repository privacy and later configured production model access, authorizing free-only Groq use. That supersedes the earlier disabled-model decision. Codex implemented the typed planner, conversational edits, telemetry, production evaluations, tests, interface changes and this report. Test cases designed by Codex are development checks, not independent organizer evidence. No personal walkthrough or unaided implementation by Bala is claimed.

@@ -128,6 +128,14 @@ def ready():
     return health()
 
 
+@app.get("/availability")
+def availability():
+    return {
+        city: sum(opened(r) for r in restaurants.values() if r["city"] == city)
+        for city in cities
+    }
+
+
 @app.get("/api/cities")
 def locations():
     return cities
@@ -355,6 +363,16 @@ def report():
 @app.get("/evaluation.json")
 def report_data():
     return FileResponse("results.json")
+
+
+@app.get("/live-results")
+def live_results():
+    return FileResponse("live.json")
+
+
+@app.get("/safety-results")
+def safety_results():
+    return FileResponse("public_safety.json")
 
 
 app.mount("/", transport)

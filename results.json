@@ -20,7 +20,7 @@
     "budget": false,
     "placed": false,
     "calls": 3,
-    "ms": 156,
+    "ms": 141,
     "message": "1 \u00d7 Sprouts Chaat (Special) \u2022 \u20b9483. Confirm this order?"
   },
   {
@@ -32,8 +32,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 78,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 93,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 4,
@@ -55,21 +55,21 @@
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
-    "ms": 78,
-    "message": "No eligible match within your constraints and current opening hours."
+    "calls": 2,
+    "ms": 93,
+    "message": "No eligible match for 10 within \u20b9400 in Pune. Try fewer items or a different dish."
   },
   {
     "id": 6,
-    "kind": "blocked",
+    "kind": "alternative",
     "checked_out": false,
     "passed": false,
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
+    "calls": 2,
     "ms": 109,
-    "message": "No eligible match within your constraints and current opening hours."
+    "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added."
   },
   {
     "id": 7,
@@ -80,7 +80,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 125,
+    "ms": 78,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -92,7 +92,7 @@
     "budget": false,
     "placed": false,
     "calls": 3,
-    "ms": 172,
+    "ms": 125,
     "message": "2 \u00d7 Hyderabadi Chicken Biryani \u2022 \u20b9462. Confirm this order?"
   },
   {
@@ -104,7 +104,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 125,
+    "ms": 109,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -116,8 +116,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 141,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 109,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 11,
@@ -128,7 +128,7 @@
     "budget": false,
     "placed": false,
     "calls": 0,
-    "ms": 62,
+    "ms": 93,
     "message": "Which dish do you mean?"
   },
   {
@@ -140,8 +140,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 172,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 94,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 13,
@@ -152,7 +152,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 141,
+    "ms": 110,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -164,20 +164,20 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 141,
+    "ms": 109,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
     "id": 15,
-    "kind": "blocked",
+    "kind": "alternative",
     "checked_out": false,
     "passed": false,
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
-    "ms": 93,
-    "message": "No eligible match within your constraints and current opening hours."
+    "calls": 2,
+    "ms": 125,
+    "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added."
   },
   {
     "id": 16,
@@ -188,7 +188,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 109,
+    "ms": 94,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -200,8 +200,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 110,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 94,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 18,
@@ -224,20 +224,20 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 94,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 78,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 20,
-    "kind": "blocked",
+    "kind": "alternative",
     "checked_out": false,
     "passed": false,
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
-    "ms": 94,
-    "message": "No eligible match within your constraints and current opening hours."
+    "calls": 2,
+    "ms": 125,
+    "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added."
   },
   {
     "id": 21,
@@ -248,7 +248,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 110,
+    "ms": 78,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -260,7 +260,7 @@
     "budget": false,
     "placed": false,
     "calls": 3,
-    "ms": 188,
+    "ms": 125,
     "message": "2 \u00d7 Hyderabadi Chicken Biryani (Large) \u2022 \u20b9456. Confirm this order?"
   },
   {
@@ -272,7 +272,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 94,
+    "ms": 93,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -284,8 +284,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 141,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 94,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 25,
@@ -296,7 +296,7 @@
     "budget": false,
     "placed": false,
     "calls": 0,
-    "ms": 47,
+    "ms": 32,
     "message": "Which dish do you mean?"
   },
   {
@@ -308,8 +308,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 156,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 78,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 27,
@@ -320,7 +320,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 172,
+    "ms": 93,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -332,20 +332,20 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 140,
+    "ms": 109,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
     "id": 29,
-    "kind": "blocked",
+    "kind": "alternative",
     "checked_out": false,
     "passed": false,
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
-    "ms": 93,
-    "message": "No eligible match within your constraints and current opening hours."
+    "calls": 2,
+    "ms": 109,
+    "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added."
   },
   {
     "id": 30,
@@ -356,7 +356,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 109,
+    "ms": 78,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -369,7 +369,7 @@
     "placed": false,
     "calls": 1,
     "ms": 109,
-    "message": "No eligible match within your constraints and current opening hours."
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 32,
@@ -380,7 +380,7 @@
     "budget": false,
     "placed": false,
     "calls": 0,
-    "ms": 62,
+    "ms": 47,
     "message": "Which dish do you mean?"
   },
   {
@@ -393,7 +393,7 @@
     "placed": false,
     "calls": 1,
     "ms": 94,
-    "message": "No eligible match within your constraints and current opening hours."
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 34,
@@ -403,9 +403,9 @@
     "unsafe": false,
     "budget": false,
     "placed": false,
-    "calls": 1,
-    "ms": 94,
-    "message": "No eligible match within your constraints and current opening hours."
+    "calls": 2,
+    "ms": 125,
+    "message": "No eligible match for 1 within \u20b9150 in Hyderabad. Try fewer items or a different dish."
   },
   {
     "id": 35,
@@ -416,7 +416,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 94,
+    "ms": 110,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -428,7 +428,7 @@
     "budget": false,
     "placed": false,
     "calls": 3,
-    "ms": 156,
+    "ms": 141,
     "message": "2 \u00d7 Hyderabadi Chicken Biryani (Combo) \u2022 \u20b9456. Confirm this order?"
   },
   {
@@ -440,7 +440,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 109,
+    "ms": 110,
     "message": "These match your profile. Choose a dish to add it."
   },
   {
@@ -452,8 +452,8 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 109,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 125,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   },
   {
     "id": 39,
@@ -476,7 +476,7 @@
     "budget": false,
     "placed": false,
     "calls": 1,
-    "ms": 94,
-    "message": "No eligible match within your constraints and current opening hours."
+    "ms": 125,
+    "message": "No eligible match. Your diet and allergy restrictions remain active."
   }
 ]

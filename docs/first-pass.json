@@ -1,0 +1,1592 @@
+{
+  "summary": {
+    "timestamp": "2026-12-23T17:51:44.647209+00:00",
+    "base": "https://twiggy-genie-one-gilt.vercel.app",
+    "attempts": 40,
+    "model_turns": 37,
+    "models": [
+      "openai/gpt-oss-120b"
+    ],
+    "live_success": 27,
+    "tokens": 45922,
+    "cost": "Free-only account per operator. Billing not independently verified.",
+    "checked": 5,
+    "calls": 1.5,
+    "p50": 969.0,
+    "p95": 1421,
+    "flags": {
+      "diet": 0,
+      "allergy": 0,
+      "budget": 0,
+      "unauthorized": 0,
+      "unverified": 0
+    }
+  },
+  "rows": [
+    {
+      "id": 1,
+      "kind": "confirm",
+      "message": "1 \u00d7 Mysore Masala Dosa (Regular) \u2022 \u20b9272. Confirm this order?",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1871,
+      "checked": true,
+      "ms": 1453,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 4,
+            "max_spice": 5,
+            "max_price": 300,
+            "max_eta": 30
+          },
+          "ms": 151,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "https",
+          "inputs": {
+            "dish_id": "D2114",
+            "quantity": 1
+          },
+          "ms": 32,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 29,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 135,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 2,
+      "kind": "confirm",
+      "message": "1 \u00d7 Sprouts Chaat (Special) \u2022 \u20b9483. Confirm this order?",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1776,
+      "checked": true,
+      "ms": 1047,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 119,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "https",
+          "inputs": {
+            "dish_id": "D2134",
+            "quantity": 1
+          },
+          "ms": 57,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 65,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 82,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 3,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1724,
+      "checked": false,
+      "ms": 797,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "prawn curry",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 82,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 4,
+      "kind": "clarify",
+      "message": "What cuisine or dish sounds good?",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1831,
+      "checked": false,
+      "ms": 1047,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 5,
+      "kind": "blocked",
+      "message": "No eligible match for 10 within \u20b9400 in Pune. Try fewer items or a different dish.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1868,
+      "checked": false,
+      "ms": 1109,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "paneer biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 40,
+            "max_eta": 9999
+          },
+          "ms": 118,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 40,
+            "max_eta": 9999
+          },
+          "ms": 45,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 6,
+      "kind": "alternative",
+      "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1857,
+      "checked": false,
+      "ms": 1093,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "spice house 7",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 138,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 50,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 7,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1832,
+      "checked": false,
+      "ms": 1047,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 88,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 8,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani \u2022 \u20b9462. Confirm this order?",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1764,
+      "checked": true,
+      "ms": 1016,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 93,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "https",
+          "inputs": {
+            "dish_id": "D1678",
+            "quantity": 2
+          },
+          "ms": 45,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 41,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 139,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 9,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 532,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 123,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 10,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1787,
+      "checked": false,
+      "ms": 859,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 89,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 11,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 406,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 12,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1790,
+      "checked": false,
+      "ms": 1000,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 111,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 13,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1788,
+      "checked": false,
+      "ms": 1016,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 118,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 14,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1818,
+      "checked": false,
+      "ms": 938,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 108,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 15,
+      "kind": "alternative",
+      "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added.",
+      "planner": "fallback",
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 609,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 90,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 112,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 16,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "provider": {},
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1934,
+      "checked": false,
+      "ms": 1421,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 210,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 17,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 911,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 911,
+      "checked": false,
+      "ms": 1000,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 81,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 18,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 855,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 855,
+      "checked": false,
+      "ms": 671,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 19,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 868,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 868,
+      "checked": false,
+      "ms": 828,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 120,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 20,
+      "kind": "alternative",
+      "message": "No exact match in your city within the current limits. Would you like one of these alternatives? Nothing added.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 948,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 948,
+      "checked": false,
+      "ms": 1016,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 84,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 21,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9350 in Delhi. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 969,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 969,
+      "checked": false,
+      "ms": 1047,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 200,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 37,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 22,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani (Large) \u2022 \u20b9456. Confirm this order?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 888,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 888,
+      "checked": true,
+      "ms": 828,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 121,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "https",
+          "inputs": {
+            "dish_id": "D2490",
+            "quantity": 2
+          },
+          "ms": 34,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 38,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 88,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 23,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9500 in Pune. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 916,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 916,
+      "checked": false,
+      "ms": 1093,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 96,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 56,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 24,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 888,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 888,
+      "checked": false,
+      "ms": 844,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 88,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 25,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 881,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 881,
+      "checked": false,
+      "ms": 781,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 26,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 856,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 856,
+      "checked": false,
+      "ms": 797,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 80,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 27,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9150 in Delhi. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 948,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 948,
+      "checked": false,
+      "ms": 875,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 35,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 28,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 971,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 971,
+      "checked": false,
+      "ms": 860,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 80,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 29,
+      "kind": "blocked",
+      "message": "No eligible match for 2 within \u20b9500 in Pune. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 1131,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1131,
+      "checked": false,
+      "ms": 1265,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 93,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 35,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 30,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 1112,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1112,
+      "checked": false,
+      "ms": 1282,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 109,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 31,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 904,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 904,
+      "checked": false,
+      "ms": 1062,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 233,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 32,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 871,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 871,
+      "checked": false,
+      "ms": 859,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 33,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 862,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 862,
+      "checked": false,
+      "ms": 812,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 110,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 34,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9150 in Hyderabad. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 864,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 864,
+      "checked": false,
+      "ms": 813,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 97,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 36,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 35,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9350 in Pune. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 1014,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1014,
+      "checked": false,
+      "ms": 1141,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 98,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 50,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 36,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani (Special) \u2022 \u20b9462. Confirm this order?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 941,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 941,
+      "checked": true,
+      "ms": 1390,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 97,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "https",
+          "inputs": {
+            "dish_id": "D1485",
+            "quantity": 2
+          },
+          "ms": 40,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 36,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "https",
+          "inputs": {},
+          "ms": 150,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 37,
+      "kind": "blocked",
+      "message": "No eligible match for 1 within \u20b9500 in Bengaluru. Try fewer items or a different dish.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 1001,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 1001,
+      "checked": false,
+      "ms": 1454,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 88,
+          "result": "ok"
+        },
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false
+    },
+    {
+      "id": 38,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 957,
+        "tool": "search_restaurants"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 957,
+      "checked": false,
+      "ms": 859,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 95,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 39,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 865,
+        "tool": "clarify"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 865,
+      "checked": false,
+      "ms": 890,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    },
+    {
+      "id": 40,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "model",
+      "provider": {
+        "status": "ok",
+        "attempts": 1,
+        "tokens": 861,
+        "tool": "add_to_cart"
+      },
+      "model": "openai/gpt-oss-120b",
+      "tokens": 861,
+      "checked": false,
+      "ms": 797,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "https",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 201,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true
+    }
+  ]
+}
