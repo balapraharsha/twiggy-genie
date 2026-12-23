@@ -595,9 +595,28 @@ async def converse(app, u, auth, text, queue=None, review=None):
                         f"I couldn't find {restaurant[1].title()} in {p['city']}. Could you check the restaurant name?",
                         "clarify",
                     )
-                if cuisine and not facts.get("cuisine"):
+                if n > 1 and min(d["price"] for d in dishes.values()) * n > p["budget"]:
                     return finish(
-                        f"No {cuisine} menus are listed in {p['city']}. Would you like another cuisine within ₹{p['budget']}?",
+                        f"{n} portions leave only ₹{p['budget'] // n} per serving, below every listed dish. Would you like fewer portions?",
+                        "clarify",
+                    )
+                if cuisine and not facts.get("cuisine"):
+                    note = f"No {cuisine} menus are listed in {p['city']}."
+                    if result.get("open_count"):
+                        next_filters = {**next_filters, "cuisine": "", "query": ""}
+                        alternatives = (
+                            await call("search_restaurants", **next_filters)
+                        )["matches"][:3]
+                        if alternatives:
+                            return finish(
+                                note
+                                + f" These other cuisines fit your restrictions and ₹{p['budget']} limit. Would you like one instead?",
+                                "alternative",
+                                alternatives,
+                            )
+                    return finish(
+                        note
+                        + f" Would you like another cuisine within ₹{p['budget']}?",
                         "clarify",
                     )
                 if (

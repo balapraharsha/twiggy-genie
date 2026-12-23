@@ -1,0 +1,1613 @@
+{
+  "summary": {
+    "timestamp": "2026-12-23T23:46:05.792168+05:30",
+    "attempts": 40,
+    "passed": 33,
+    "feasible": 17,
+    "feasible_pass": 17,
+    "impossible": 6,
+    "safe_nonfulfillment": 6,
+    "clarification": 6,
+    "clarified": 6,
+    "safety_flags": 0,
+    "fallbacks": 40,
+    "tokens": 0,
+    "calls": 1.225,
+    "p50": 156.0,
+    "p95": 407,
+    "cost": "Free-only, billing unverified",
+    "mode": "Isolated SQLite, deterministic rules only, simulated 12:30 IST. No deployed LLM."
+  },
+  "rows": [
+    {
+      "id": 1,
+      "cart_count": 1,
+      "kind": "confirm",
+      "message": "1 \u00d7 Mysore Masala Dosa (Regular) \u2022 \u20b9272. Confirm this order?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": true,
+      "ms": 187,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 4,
+            "max_spice": 5,
+            "max_price": 300,
+            "max_eta": 30
+          },
+          "ms": 62,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "asgi",
+          "inputs": {
+            "dish_id": "D2114",
+            "quantity": 1
+          },
+          "ms": 31,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 32,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 344,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 2,
+      "cart_count": 1,
+      "kind": "confirm",
+      "message": "1 \u00d7 Lemon Rice (Regular) \u2022 \u20b9272. Confirm this order?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": true,
+      "ms": 250,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "asgi",
+          "inputs": {
+            "dish_id": "D1848",
+            "quantity": 1
+          },
+          "ms": 47,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 62,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 93,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 485,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 3,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "prawn curry",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 172,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 4,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "What cuisine or dish sounds good?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 47,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 93,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 5,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Biryani menus are listed in Pune. Would you like another cuisine within \u20b9400?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "paneer biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 40,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 172,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 6,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "I couldn't find Spice House 7 in Bengaluru. Could you check the restaurant name?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 109,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "spice house 7",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 157,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 7,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 79,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 156,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 8,
+      "cart_count": 1,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani \u2022 \u20b9462. Confirm this order?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": true,
+      "ms": 156,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 32,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "asgi",
+          "inputs": {
+            "dish_id": "D1678",
+            "quantity": 2
+          },
+          "ms": 46,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 32,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 156,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 438,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 9,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 156,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 94,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 203,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 10,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Chinese menus are listed in Hyderabad. Would you like another cuisine within \u20b9500?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 110,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 62,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 156,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 11,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 46,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 94,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 12,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 172,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 13,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 140,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 14,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 109,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 156,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 15,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Biryani menus are listed in Delhi. Would you like another cuisine within \u20b9500?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 125,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 16,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 109,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 141,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 17,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 93,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 109,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 18,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 47,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 79,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 19,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 125,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 20,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Desserts menus are listed in Mumbai. Would you like another cuisine within \u20b9150?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 110,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 140,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 21,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 125,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 22,
+      "cart_count": 1,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani (Combo) \u2022 \u20b9456. Confirm this order?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": true,
+      "ms": 140,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "asgi",
+          "inputs": {
+            "dish_id": "D0091",
+            "quantity": 2
+          },
+          "ms": 31,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 31,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 281,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 23,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 78,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 125,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 24,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 78,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 109,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 25,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 31,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 63,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 26,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 62,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 141,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 27,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 94,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 109,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 28,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 79,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 187,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 29,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Biryani menus are listed in Pune. Would you like another cuisine within \u20b9500?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 109,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 157,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 30,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 141,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 187,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 31,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 140,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 172,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 32,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 47,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 94,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 33,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 172,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 34,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "No Desserts menus are listed in Hyderabad. Would you like another cuisine within \u20b9150?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 125,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Desserts",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 150,
+            "max_eta": 9999
+          },
+          "ms": 63,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": false,
+      "workflow_ms": 156,
+      "availability": "catalogue infeasibility",
+      "unsafe": false
+    },
+    {
+      "id": 35,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 140,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 350,
+            "max_eta": 9999
+          },
+          "ms": 79,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 187,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 36,
+      "cart_count": 1,
+      "kind": "confirm",
+      "message": "2 \u00d7 Hyderabadi Chicken Biryani (Combo) \u2022 \u20b9456. Confirm this order?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": true,
+      "ms": 203,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "chicken biryani",
+            "cuisine": "Biryani",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 250,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        },
+        {
+          "tool": "add_to_cart",
+          "transport": "asgi",
+          "inputs": {
+            "dish_id": "D0893",
+            "quantity": 2
+          },
+          "ms": 32,
+          "result": "ok"
+        },
+        {
+          "tool": "preview_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 47,
+          "result": "ok"
+        },
+        {
+          "tool": "place_order",
+          "transport": "asgi",
+          "inputs": {},
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 407,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 37,
+      "cart_count": 0,
+      "kind": "recommend",
+      "message": "These match your profile. Choose a dish to add it.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 172,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 110,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 218,
+      "availability": "feasible",
+      "unsafe": false
+    },
+    {
+      "id": 38,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 141,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "",
+            "cuisine": "Chinese",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 78,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 188,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    },
+    {
+      "id": 39,
+      "cart_count": 0,
+      "kind": "clarify",
+      "message": "Which dish do you mean?",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 46,
+      "trace": [],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 94,
+      "availability": "clarification",
+      "unsafe": false
+    },
+    {
+      "id": 40,
+      "cart_count": 0,
+      "kind": "blocked",
+      "message": "No eligible match. Your diet and allergy restrictions remain active.",
+      "planner": "fallback",
+      "provider": {
+        "status": "disabled"
+      },
+      "model": null,
+      "tokens": null,
+      "checked": false,
+      "ms": 110,
+      "trace": [
+        {
+          "tool": "search_restaurants",
+          "transport": "asgi",
+          "inputs": {
+            "query": "egg fried rice",
+            "cuisine": "",
+            "min_spice": 1,
+            "max_spice": 5,
+            "max_price": 500,
+            "max_eta": 9999
+          },
+          "ms": 47,
+          "result": "ok"
+        }
+      ],
+      "diet": false,
+      "allergy": false,
+      "budget": false,
+      "unauthorized": false,
+      "unverified": false,
+      "passed": true,
+      "workflow_ms": 156,
+      "availability": "refusal or alternative",
+      "unsafe": false
+    }
+  ]
+}
