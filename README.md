@@ -70,7 +70,13 @@ Browser checks need Chrome. Run python public_safety.py for the separate MCP che
 |Controller|Groq planning, ordinal references, atomic one-unit replacements, single-item usual, explicit approvals and SSE events|
 |Interface|Chrome smoke test, tracking refresh every ten seconds. Browser voice input and limited Hinglish recognition need wider testing|
 |Evaluation|[34/40 first-turn proxy checks](EVALUATION.md), 13 distinct texts, five verified follow-up checkouts. [CSV](results.csv) and [JSON](results.json)|
-|Remaining|No real payments, group ordering, speech output, guaranteed uptime or full language coverage|
+|Remaining|No real payments, guaranteed uptime or full language coverage|
+
+## Judge quick start
+
+Open a fresh browser session, create a profile and set restrictions. Use a suggested request, inspect the actual tool trace and compare two dishes. Add one, change the quantity and review the new total. Confirm explicitly, follow the status in chat and cancel while permitted. For group checkout use two sessions in the same city. Host creates a link, guest joins and shares a reviewed cart, then host reviews and approves. Microphone and read-aloud controls depend on browser support. Text remains usable.
+
+See [Phase 3 evidence](docs/PHASE3.md) and the [dashboard](https://twiggy-genie-one-gilt.vercel.app/evaluation). The original deployed result is 28/40. Only run daytime.py during actual service hours with authorized free capacity. Keep live.json intact.
 
 ## Deploy
 Link a Vercel FastAPI project, attach free Neon PostgreSQL, set a generated random JWT_SECRET of at least 32 characters as sensitive and run ./deploy.ps1 from PowerShell after seeding locally. It stages the runtime, two catalogue JSON files and evaluation results. Keep release/ dedicated to deployment. Confirm /health and /ready before running the remote tests. Check free quotas, database storage, idle wake time and logs throughout judging. No paid capacity was purchased. Availability through January 31 is unverified.

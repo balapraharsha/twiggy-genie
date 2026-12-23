@@ -1,3 +1,7 @@
+## Timed interview plan
+
+Allow four minutes for a typed plan through MCP and ranking, three for timeout and quota recovery, five for injection, stale consent and concurrent checkout, four for the twelve misses and measurement, then four for deployment, scaling and personal contributions. Ask one question per turn. Require a code location, a failure example and a test before moving on. Follow an uncertain answer by tracing one real request.
+
 # Walkthrough rehearsal
 
 Use a disposable profile. First predict the response, show a live result and then locate the enforcing line. Do not claim a feature you cannot reproduce.

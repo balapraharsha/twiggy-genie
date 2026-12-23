@@ -5,14 +5,20 @@ Self-assessment using three review perspectives and the weights in the supplied 
 |Perspective and category|Status|Location and evidence|Risk|Estimate|
 |---|---|---|---|---|
 |Security · identity and data|PARTIAL|server.py, core.py, test_auth, live fresh profiles|JSON cart, no versioned migrations or shared limiter|8/10|
-|Product · commerce|PARTIAL|core.execute, probe.py and production cancellation|Centroid fallback and fixed lifecycle|12/15|
-|AI · MCP|PASS|server.py, client.py, live probe and 58 public assertions|Inspector unverified, generic data objects|17/20|
-|AI · agent|PARTIAL|agent.py, test_chat_consent, production chat|Groq, live.json and dialogue.json. One verified six-turn conversation. Ambiguity coverage limited|15/20|
-|Security · guardrails|PARTIAL|test_app.py, test_phase2.py, public_safety.json, concurrent checkout and thresholds|Natural language negation and unlisted allergens need review|12/15|
+|Product · commerce|PARTIAL|core.execute, probe.py and production cancellation|Centroid fallback and fixed lifecycle|13/15|
+|AI · MCP|PASS|server.py, client.py, live probe and 58 public assertions|Inspector unverified, generic data objects|18/20|
+|AI · agent|PARTIAL|agent.py, test_chat_consent, production chat|Groq, live.json and dialogue.json. One verified six-turn conversation. Ambiguity coverage limited|16/20|
+|Security · guardrails|PARTIAL|test_app.py, test_phase2.py, public_safety.json, concurrent checkout and thresholds|Natural language negation and unlisted allergens need review|13/15|
 |AI · evaluation|PARTIAL|live_eval.py, live.json, docs/first-pass.json, 40 model results|Mixed hours, functional checks omit subjective preferences|8/10|
-|Product · engineering|PARTIAL|deploy.ps1, CI definition, Chrome, SDK, restart and docs|Quota and long-term availability unverified|7/10|
+|Product · engineering|PARTIAL|deploy.ps1, CI definition, Chrome, SDK, restart and docs|Quota and long-term availability unverified|8/10|
 
-Estimated base total 79/100. Verified bonus estimate 0/30 pending the organizers’ sub-point rules. SSE and polling work, but exact bonus weights have not been established. The live walkthrough has not been practiced or scored. Results are sensitive to open hours.
+Estimated base total 84/100. Verified bonus estimate 0/30 pending the organizers’ sub-point rules. SSE and polling work, but exact bonus weights have not been established. The live walkthrough has not been practiced or scored. Results are sensitive to open hours.
+
+|Bonus requirement|Implementation and local evidence|Production evidence|Remaining uncertainty|Credit claimed|
+|---|---|---|---|---|
+|Language, voice, memory, tracking, groups, time and weather|agent.py, groups.py, index.html, test_phase3.py, conversation_qa.py|Two-session checkout and cancellation, Hinglish, weather, browser controls and polling|Voice hardware, timing, memory coverage and organizer weights|0/30|
+
+[Detailed evidence and case analysis](PHASE3.md). The base estimate is a self-review. A critical safety failure blocks readiness.
 
 ## Submission gates
 |Gate|Status|Evidence or work left|
@@ -35,7 +41,7 @@ Estimated base total 79/100. Verified bonus estimate 0/30 pending the organizers
 
 ## Priorities
 1. Repeat in one service window. Investigate remaining multilingual and inventory limitations.
-2. Add independent evaluation oracles, time-frozen fixtures for the official cases and more ambiguous edit tests.
+2. Seek independent review of the isolated fixtures and ambiguous edit tests.
 3. Check production quota, cold starts and browser behavior each day during judging.
 
 ## Submission description

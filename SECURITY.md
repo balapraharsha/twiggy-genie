@@ -13,3 +13,9 @@ Browser bearer storage is readable by same-origin scripts. No refresh or session
 
 ## Phase 2
 A tool proposal cannot emit a checkout token or supply a dish ID. Chat requires an exact confirmation action. A second identical standard confirmation cannot finish a high-value order. A third-party host still controls its own consent UX. Provider metadata excludes keys, raw responses and system prompts. Public results include only supplied synthetic evaluation data. The production domain is obtained from Vercel's environment. Keep deploy access restricted and verify the production alias whenever changing domains. Free inference capacity can be exhausted by concurrent users. Limits are per instance, so monitor the provider account.
+
+## Group and speech boundaries
+
+Treat the 30-minute invite as a secret. The browser removes its fragment after reading it. Sharing is explicit. Only the host can approve a five-minute review, and a high total needs renewed approval. Avoid sharing links or screenshots of carts publicly. Group limits and host checks supplement individual dietary checks. Catalogue labels cannot certify cross-contact safety.
+
+Browser recognition may send audio to the browser vendor. Prefer typing for sensitive details. Weather requests use a city estimate. Provider cooldown and caches are local to a worker. Distributed rate enforcement and an availability guarantee remain open.

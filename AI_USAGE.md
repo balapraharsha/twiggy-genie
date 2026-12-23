@@ -11,3 +11,7 @@ The public copy uses a GitHub noreply address. Commit timestamps, subjects and f
 
 ## Phase 2
 Bala requested repository privacy and later configured production model access, authorizing free-only Groq use. That supersedes the earlier disabled-model decision. Codex implemented the typed planner, conversational edits, telemetry, production evaluations, tests, interface changes and this report. Test cases designed by Codex are development checks, not independent organizer evidence. No personal walkthrough or unaided implementation by Bala is claimed.
+
+## Phase 3
+
+Codex wrote the group coordinator, context and recovery changes, interface updates, test harnesses, diagnostics and documentation, ran checks and assisted with deployment. The owner chose hosting and privacy, configured the model and authorized free-only use. The owner should describe only code they personally reviewed or modified. The same assistant developed and assessed the changes, so these tests provide no independent judge certification. Simulated noon runs use rules without inference.
