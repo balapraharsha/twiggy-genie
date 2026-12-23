@@ -15,6 +15,13 @@ class Block(Exception):
     pass
 
 
+terms = {
+    w
+    for d in dishes.values()
+    for w in d["name"].lower().split()
+    if len(w) > 2 and w not in ("veg", "large", "regular")
+}
+
 _weather = {}
 
 
@@ -80,6 +87,32 @@ async def converse(app, u, auth, text, queue=None, review=None):
         .replace("dikhao", "show")
         .replace("shakahari", "vegetarian")
     )
+    t = re.sub(
+        r"\b(pehla|pehli|dusra|doosra|teesra|hatao|badlo|halka)\b",
+        lambda m: {
+            "pehla": "first",
+            "pehli": "first",
+            "dusra": "second",
+            "doosra": "second",
+            "teesra": "third",
+            "hatao": "remove",
+            "badlo": "replace",
+            "halka": "less spicy",
+        }[m[0]],
+        t,
+    )
+    t = re.sub(r"\b(do|teen|\d+) (?:kar do|kardo|karo)\b", r"make it \1", t)
+    t = {
+        "order cancel karo": "cancel order",
+        "mera order cancel karo": "cancel order",
+        "order kahan hai": "track order",
+        "mera order kaha hai": "track order",
+        "cart show": "view cart",
+        "abhi nahi": "not yet",
+        "no abhi": "not yet",
+        "order pakka karo": "confirm",
+        "order confirm karo": "confirm",
+    }.get(t, t)
     reject = bool(
         re.search(
             r"none of these|something else|different options|aur dikhao|aur show|no thanks|not these",
@@ -124,7 +157,13 @@ async def converse(app, u, auth, text, queue=None, review=None):
             st.pop("preview", None)
         if review is not None and (not pending or pending.get("turn") != review):
             pending = None
-    if not (approval or decline or reject or compare or t == "preview"):
+    if not (
+        approval
+        or decline
+        or reject
+        or compare
+        or t in ("preview", "disable memory", "enable memory")
+    ):
         try:
             intent = await asyncio.wait_for(hint(text, context, telemetry), 6)
         except TimeoutError:
@@ -143,8 +182,15 @@ async def converse(app, u, auth, text, queue=None, review=None):
         price = re.search(
             r"(?:under|below|within|budget|up to|less than|₹)\s*₹?\s*(\d+)", t
         )
-        if price and not decline:
-            rules["budget"] = int(price[1])
+        caps = {
+            int(v)
+            for v in re.findall(
+                r"(?:under|below|within|budget|up to|less than|₹)\s*₹?\s*(\d+)", t
+            )
+        }
+        if caps and not decline:
+            rules["budget"] = min(caps)
+        priority = ["jain", "veg", "eggetarian", "nonveg"]
         if decline or approval or reject:
             intent = None
         for word, diet in [
@@ -154,7 +200,20 @@ async def converse(app, u, auth, text, queue=None, review=None):
             ("eggetarian", "eggetarian"),
         ]:
             if re.search(r"\b" + word + r"\b", t):
-                rules["diet"] = diet
+                rules["diet"] = min(diet, rules.get("diet", diet), key=priority.index)
+        # Expand coordinated exclusions before normalizing each ingredient.
+        exclusions = re.findall(
+            r"\b(?:no|without|allergic to|avoid|exclude)\s+([^.;!?]+)", t
+        )
+        restriction_text = (
+            t
+            + " "
+            + " ".join(
+                "avoid " + part.strip()
+                for clause in exclusions
+                for part in re.split(r",|\b(?:and|or|aur|ya)\b|&|/", clause)
+            )
+        )
         for a, names in {**aliases, "nuts": ["nut"]}.items():
             if any(
                 re.search(
@@ -163,7 +222,7 @@ async def converse(app, u, auth, text, queue=None, review=None):
                     + r"\b|\b"
                     + n
                     + r"[- ]free",
-                    t,
+                    restriction_text,
                 )
                 for n in [a] + names
             ):
@@ -225,16 +284,27 @@ async def converse(app, u, auth, text, queue=None, review=None):
             cards=cards or [],
             trace=trace,
             provider=telemetry,
+            limits=dict(diet=p["diet"], budget=p["budget"]),
             review=turn if preview else None,
             model=intent.model if intent else None,
             tokens=intent.tokens if intent else None,
             planner="model"
             if intent
-            else ("direct" if approval or decline or t == "preview" else "fallback"),
+            else ("direct" if telemetry["status"] == "direct" else "fallback"),
         )
 
     async def plan(call):
         nonlocal next_filters
+        if len(caps) > 1 and not decline:
+            return finish(
+                "Which single total budget should I use? Nothing added.", "clarify"
+            )
+        if t in ("disable memory", "enable memory"):
+            with locked(u) as (_, current):
+                current["memory_disabled"] = t.startswith("disable")
+            return finish(
+                "Order memory is " + t.split()[0] + "d. Order records are unchanged."
+            )
         if compare:
             if len(refs) < 2:
                 return finish("Which two dishes should I compare?", "clarify")
@@ -389,6 +459,8 @@ async def converse(app, u, auth, text, queue=None, review=None):
                 highest = max(dishes[k]["price"] for k in items)
                 choices = [k for k in items if dishes[k]["price"] == highest]
             elif not choices:
+                if not items and len(refs) > 1 and not re.search(r"make (it|that)", t):
+                    return finish("Which suggested dish do you mean?", "clarify")
                 choices = list(items) or refs[:1]
             if len(choices) != 1:
                 return finish("Which dish do you mean?", "clarify")
@@ -444,6 +516,10 @@ async def converse(app, u, auth, text, queue=None, review=None):
             else:
                 return finish("What quantity would you like?", "clarify")
         elif "usual" in t:
+            if st.get("memory_disabled"):
+                return finish(
+                    "Order memory is disabled. Which dish would you like?", "clarify"
+                )
             past = [
                 x
                 for x in (await call("orders"))["orders"]
@@ -467,12 +543,6 @@ async def converse(app, u, auth, text, queue=None, review=None):
             items and (t.startswith("keep ") or t.startswith("actually"))
         ):
             words = set(re.findall("[a-z]+", t.replace("biryanis", "biryani")))
-            terms = {
-                w
-                for d in dishes.values()
-                for w in d["name"].lower().split()
-                if len(w) > 2 and w not in ("veg", "large", "regular")
-            }
             query = " ".join(
                 dict.fromkeys(
                     w
@@ -714,6 +784,27 @@ async def converse(app, u, auth, text, queue=None, review=None):
                                 if k not in ("confirmation_id", "request_id")
                             },
                             ms=round((time.monotonic() - start) * 1000),
+                            response={
+                                k: v
+                                for k, v in (data.get("data") or {}).items()
+                                if k
+                                in (
+                                    "total",
+                                    "level",
+                                    "status",
+                                    "version",
+                                    "open_count",
+                                    "coverage",
+                                )
+                            },
+                            dish_ids=[
+                                d["id"]
+                                for d in (
+                                    (data.get("data") or {}).get("matches")
+                                    or (data.get("data") or {}).get("items")
+                                    or []
+                                )
+                            ][:10],
                             result="ok" if data.get("ok") else "blocked",
                         )
                     )

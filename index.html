@@ -910,6 +910,7 @@
               "small",
               "Declared allergens: " + (d.allergens.join(", ") || "none") + " ",
             ),
+            el("small", "Open at search · " + answer.limits.diet + " profile matched · ₹" + d.price + " per serving within ₹" + answer.limits.budget + " cap. Cart checked again at checkout. Cross-contact unknown."),
             btn(
               answer.kind === "confirm" ? "Add another" : "Add +",
               async () => {
@@ -931,6 +932,7 @@
         if (answer.kind.startsWith("confirm"))
           feed.append(
             el("b", answer.message + " "),
+            el("small", "Open at search · " + answer.limits.diet + " profile matched · ₹" + d.price + " per serving within ₹" + answer.limits.budget + " cap. Cart checked again at checkout. Cross-contact unknown."),
             btn(
               answer.kind === "confirm" ? "Confirm order" : "Confirm again",
               () => send(answer.kind, answer.review),
