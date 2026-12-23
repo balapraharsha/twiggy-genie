@@ -6,7 +6,11 @@ from mcp.client.streamable_http import streamable_http_client
 
 @asynccontextmanager
 async def connect(auth, app=None):
-    base = os.getenv("BASE_URL", "http://127.0.0.1:8000")
+    base = (
+        "http://127.0.0.1:8000"
+        if app is not None
+        else os.getenv("BASE_URL", "http://127.0.0.1:8000")
+    )
     async with httpx.AsyncClient(
         headers={"Authorization": auth},
         transport=httpx.ASGITransport(app=app) if app else None,
