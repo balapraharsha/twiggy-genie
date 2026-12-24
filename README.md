@@ -51,12 +51,12 @@ Menu filters can narrow a list, but a change from one portion to two can invalid
 |Area|Working behavior and evidence|
 |---|---|
 |Agent|Groq selects one typed function proposal. The controller handles references, comparison, clarification, substitutions and recovery. [Live dialogue](dialogue.json)|
-|Interoperability|11 authenticated MCP tools. Verified with the official Python SDK and a [separate HTTP client](docs/wire4.json). Graphical clients pending.|
+|Interoperability|11 authenticated MCP tools. Verified with the official Python SDK and a [separate HTTP client](docs/wire4.json). [MCP Inspector Web](docs/assets/service/inspector.png) completed [all eight mandatory calls](docs/inspector.json).|
 |Commerce|Versioned carts, review, approval, cancellation and a [five-stage simulator](docs/lifecycle4.json).|
 |Safety|Profile and conversational restrictions, server prices and single-use reviews. [Production assertions](public_safety.json)|
 |Language and voice|[Hinglish turn checks](docs/hinglish4.json). Browser dictation and read-aloud controls are optional. Physical microphone and speaker tests pending.|
 |Personalization|[Order-derived recall](docs/memory4.json) with opt-out, time-aware ranking, optional weather from [Open-Meteo](https://open-meteo.com/) and [host-approved groups](docs/group-live.json).|
-|Observability|Live tool events, input summaries and latency. The dashboard presents recorded cohorts and supports request, result and fallback filtering.|
+|Observability|SSE carries tool events, latency and validated reply fragments. Authenticated order updates reach chat with [reconnect and cancellation evidence](docs/consent-sse.json). The dashboard presents recorded cohorts and supports request, result and fallback filtering.|
 
 ## Architecture
 
@@ -105,7 +105,7 @@ Send the returned value as an Authorization bearer header. Initialize, send the 
 
 |Required tool|Required arguments|Behavior|
 |---|---|---|
-|search_restaurants|None|Rank eligible open dishes, with optional price, cuisine, diet, spice and time filters.|
+|search_restaurants|None|Rank eligible open dishes, with optional price, cuisine, diet, spice, ETA, dish rating (min_rating) and venue rating (min_restaurant_rating) filters.|
 |get_menu|restaurant_id|Return eligible menu entries for the selected restaurant.|
 |add_to_cart|dish_id|Add one by default. Optional quantity, request_id and expected_version. Server validates price and availability.|
 |view_cart|None|Read only the caller’s cart, including blocked lines.|
@@ -120,7 +120,7 @@ Additional tools are **update_cart** (dish_id and absolute quantity, zero remove
 
 - Identity comes from the signed bearer. Menu descriptions are untrusted data and cannot approve a purchase. Model proposals have no checkout authority.
 - The backend checks city, open hours, diet, declared allergens, quantity, prices and total. Ingredient labels cannot certify cross-contact safety. Save important exclusions in the profile.
-- Editing the cart invalidates the preview. Totals above ₹2,000 require a distinct second approval. The locked transaction records the order and consumes the review together. Keyed additions retain 64 recent request IDs per user.
+- A standalone **yes** accepts a current chat review once. Expiry, withdrawal or editing the cart invalidates that approval. Totals above ₹2,000 require a distinct second approval. The locked transaction records the order and consumes the review together. Keyed additions retain 64 recent request IDs per user.
 - Group invitations expire after 30 minutes. Guests explicitly share a cart version. Only the host can approve the combined total. Changed carts require another review.
 
 [Threat model, limits and disclosure guidance](SECURITY.md)
@@ -137,7 +137,13 @@ These are developer-run checks on the published sample, not hidden competition s
 |[Simulated noon](docs/noon4.json)|34/40 rules-only, 17/17 feasible and 6/6 impossible safely unfilled. Workflow p50 570.5 ms and p95 1,172 ms.|
 |[Multi-turn](docs/stress4.json) and [Hinglish](docs/hinglish4.json)|30/30 local conversations, 151 turns. Live Hinglish 17/20 scripted checks. Three mismatches followed a correct budget refusal.|
 |[Clean clone](docs/assets/clone-results.json)|16/40 local first-turn checks at 04:49 IST when restaurants were closed. No checkouts or observed violations.|
-|Regression and safety|124 tests on each local database. 113 public assertions across commerce, discovery and group flows. These are separate suites.|
+|Regression and safety|153 local regression checks passed. [CI](https://github.com/balapraharsha/twiggy-genie/actions/runs/51551881691) passed on SQLite and PostgreSQL 16. 113 public assertions across commerce, discovery and group flows. These are separate suites.|
+
+### Release verification
+
+In a [separate production conversation](docs/consent-sse.json), Groq proposed an order for a vegetarian dosa. Genie reviewed a ₹272 cart. The first **yes** placed one simulated order and the next prompted for a preview. After the test interrupted the status connection, chat received **ACCEPTED** and **CANCELLED**. This smoke check used 942 reported tokens. It does not change the recorded 34/40 benchmark.
+
+The planner supplies structured arguments. The controller streams fragments of its validated reply, then publishes one complete result for cards, reviews and speech. No provider token timing is inferred. See the [architecture](ARCHITECTURE.md) and [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Dataset
 

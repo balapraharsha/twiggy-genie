@@ -8,7 +8,7 @@ Spend four minutes tracing a request, six on retrieval and grounding, five on co
 
 |Concept and source|Design choice, alternative and failure mode|Question to attempt|Exercise after answering|
 |---|---|---|---|
-|Request lifecycle · index.html send, server.streaming, stream.stream|A streaming POST permits bearer auth. A single response is simpler but hides progress. A broken stream can leave a completed write.|Which event proves an order exists?|Trace one preview in the browser and reconcile with orders.|
+|Request lifecycle · ui/app.js send, server.streaming, stream.stream|A streaming POST permits bearer auth. A single response is simpler but hides progress. A broken stream can leave a completed write.|Which event proves an order exists?|Trace one preview in the browser and reconcile with orders.|
 |Agent loop · agent.converse and nested plan|A bounded controller interprets one proposal. An open loop could adapt more, but repeat writes or run indefinitely.|What bounds decisions when the model is confused?|Mark every exit in the edit branch.|
 |Tool selection · planner.hint and Decision|A constrained function list reduces unsupported actions. A free-text plan is flexible but difficult to validate.|What if two functions arrive?|Run the malformed response tests.|
 |Prompt construction · planner.schema and hint|Compact typed parameters and cart context reduce tokens. Full history carries nuance but exposes more data and instruction-like text.|What information is deliberately absent from the provider request?|Sketch the body with fictional data and measure its length.|
@@ -25,7 +25,7 @@ Allow four minutes for transport, four for identity and policy, seven for transa
 
 |Concept and source|Design choice, alternative and failure mode|Question to attempt|Exercise after answering|
 |---|---|---|---|
-|MCP protocol · server.tool and invoke|A shared typed registry keeps both interfaces aligned. Separate wrappers can drift. Inner data still has generic shape.|What is the difference between transport success and commerce success?|Inspect a declined preview in wire4.py.|
+|MCP protocol · server.tool and invoke|A shared typed registry keeps both interfaces aligned. Separate wrappers can drift. Nested payloads differ by operation. The envelope stays stable.|What is the difference between transport success and commerce success?|Inspect a declined preview in wire4.py.|
 |Streamable HTTP · client.connect and server.sdk|Stateless JSON responses work across short-lived workers. Session affinity would simplify persistent streams but constrain scaling.|How is chat SSE different from an MCP request?|Compare the headers and response format in both clients.|
 |Tool execution · agent.call and server.run|Typed arguments and a fixed self-call domain constrain execution. Dynamic targets would risk bearer disclosure. A timeout can leave an unknown outcome.|Which identifier must never be shown in a trace?|Inspect the trace allowlist and one rejected add.|
 |Authentication · server.auth, token and login|Argon2 and signed bearer identity avoid sending passwords each turn. Server sessions support faster revocation but add shared state.|What does an expired bearer change?|Run test_invalid_identity.|
@@ -48,11 +48,12 @@ Allow six minutes on the twelve misses, five on failures, four on profiling and 
 |---|---|---|---|
 |Timeouts · planner.hint and agent.call|Layered deadlines cap waiting. Unbounded requests may exceed host time. A cancellation cannot reverse a committed write.|Where is timeout ambiguity visible to a user?|Run test_tool_timeout and test_provider_timeout_never_retries_add.|
 |Retries · planner.hint|One jittered transient retry trades latency for recovery. Repeating a mutation could duplicate state.|Which failure is permanent for the current request?|Read the HTTP error branches and run test_outage.|
-|Graceful degradation · agent.converse, index.html send|Rules retain basic service when model output fails. A hard stop avoids uncertainty but loses usability. Direct commands need distinct attribution.|How would a judge identify a fallback?|Find HTTP 400 examples in hinglish4.json.|
+|Graceful degradation · agent.converse, ui/app.js send|Rules retain basic service when model output fails. A hard stop avoids uncertainty but loses usability. Direct commands need distinct attribution.|How would a judge identify a fallback?|Find HTTP 400 examples in hinglish4.json.|
 |Quota · planner._cooldown_until and daytime.run|A worker pauses after provider refusal. Central state would synchronize workers but adds a dependency. A different worker could still call the model.|What cannot be inferred from one successful completion?|Trace test_quota_stop and the benchmark stop conditions.|
 |Evaluation · live_eval.evaluate and daytime.classify|Separate task, feasibility and safety measures avoid hiding misses. A single aggregate masks fixture gaps. Labels can be wrong.|How would you diagnose case 5 without changing its score?|Read the expectation and compute the implied serving cap.|
 |Measurement · daytime.report and profile4.py|Full workflow and tool timings answer different questions. A microbenchmark isolates overhead but cannot establish production improvement.|Why are the two p95 values incomparable?|Recompute the nearest-rank percentile from saved rows.|
 |Personal review · AI_USAGE.md and Git history|Specific evidence distinguishes implementation assistance from personal decisions. A rehearsed script can hide gaps.|Which change did you personally inspect, and what would you challenge?|Review one diff, reproduce the old failure and explain the resulting trade-off.|
+|Order delivery · stream.order_events and ui/app.js watchOrders|A fresh status map reconciles a disconnected client. Server reads consume resources even between changes.|What happens when the stream drops just after placement?|Inspect the authenticated stream and explain the fallback with docs/consent-sse.json.|
 
 ## Assessment log
 

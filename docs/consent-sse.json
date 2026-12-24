@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-24T09:07:29.685245+00:00",
+  "turns": [
+    {
+      "text": "Order one vegetarian dosa under 500 without peanuts",
+      "kind": "confirm",
+      "tools": [
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "deltas": 2,
+      "model": "openai/gpt-oss-120b",
+      "planner": "model",
+      "tokens": 942
+    },
+    {
+      "text": "yes",
+      "kind": "placed",
+      "planner": "direct",
+      "tools": [
+        "place_order"
+      ],
+      "deltas": 2
+    },
+    {
+      "text": "yes",
+      "kind": "clarify",
+      "tools": [],
+      "deltas": 1,
+      "model": null,
+      "planner": "direct",
+      "tokens": null
+    }
+  ],
+  "build": {
+    "commit": "ed15eeb9f6c53d2c229b19d1b8dd972f68429957",
+    "runtime": "6a5f79985cb6eff165ccf01f84507383add5346e5425b9d65b475cffa2d8018e"
+  },
+  "reviewed_total": 272,
+  "order_count": 1,
+  "stream_reconnected": true,
+  "first_stream_aborted_by_test": true,
+  "chat_received": "ACCEPTED",
+  "elapsed_seconds": 30.97,
+  "terminal": "CANCELLED",
+  "stream_attempts": 2,
+  "anonymous_status": 401,
+  "browser_errors": []
+}

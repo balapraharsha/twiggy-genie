@@ -1,0 +1,50 @@
+{
+  "client": "MCP Inspector Web 2.13.0 / Chrome",
+  "at": "2026-12-24T09:07:27.945468+00:00",
+  "endpoint": "https://twiggy-genie-one-gilt.vercel.app/mcp",
+  "build": {
+    "commit": "ed15eeb9f6c53d2c229b19d1b8dd972f68429957",
+    "runtime": "6a5f79985cb6eff165ccf01f84507383add5346e5425b9d65b475cffa2d8018e"
+  },
+  "anonymous": 401,
+  "calls": [
+    {
+      "tool": "search_restaurants",
+      "ok": true
+    },
+    {
+      "tool": "get_menu",
+      "ok": true
+    },
+    {
+      "tool": "add_to_cart",
+      "ok": true
+    },
+    {
+      "tool": "view_cart",
+      "ok": true
+    },
+    {
+      "tool": "preview_order",
+      "ok": true
+    },
+    {
+      "tool": "place_order",
+      "ok": true
+    },
+    {
+      "tool": "track_order",
+      "ok": true
+    },
+    {
+      "tool": "cancel_order",
+      "ok": true
+    }
+  ],
+  "discovered": 11,
+  "initialized": true,
+  "price": 286,
+  "reviewed": true,
+  "tracking_matches": true,
+  "terminal": "CANCELLED"
+}

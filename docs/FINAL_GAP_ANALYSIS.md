@@ -5,8 +5,8 @@ The statuses describe observed paths on the synthetic commerce service. Severity
 |Requirement|Implementation|Test and live evidence|Status|Gap and severity|Estimate and next action|
 |---|---|---|---|---|---|
 |Authentication and data, 10|server.auth, signup, login, evaluate, core.create, locked|test_auth, test_invalid_identity, fresh token pairs in probe, real Chrome host login|PARTIAL|Medium. No token revocation or migration history, JSON state|8. Keep scoped identities and add migration and revocation tests before schema changes|
-|Commerce, 15|core.execute, reason, cart, status, eta|test_integrity, test_lifecycle, wire4, browser cancellation|PARTIAL|Medium. Centroid ETA is estimated, status polling and limited mixed-cart evaluation|13. Compare against geocoded fixtures and monitor lifecycle|
-|MCP, 20|server.tool, invoke, Result, client.connect|probe, wire4, public_filters. Two real clients negotiated remote tools|PARTIAL|Medium. Inner data generic, graphical clients pending|18. Add per-tool response typing after checking compatibility|
+|Commerce, 15|core.execute, reason, cart, status, eta|test_integrity, test_lifecycle, wire4, browser cancellation|PARTIAL|Medium. Centroid ETA is estimated, sampled order status and limited mixed-cart evaluation|13. Compare against geocoded fixtures and monitor lifecycle|
+|MCP, 20|server.tool, invoke, Result, client.connect|probe, wire4, public_filters. SDK, wire client and [Inspector Web](inspector.json) exercised the remote tools|PARTIAL|Typed response contracts verified. Cursor untested|18. Preserve envelope compatibility|
 |Agent, 20|agent.converse, planner.hint, stream.stream|live.json, docs/hinglish4.json and dialogue.json, 30 local chats|PARTIAL|High. Incomplete language coverage, model errors and time-dependent inventory|16. Review additional independent follow-up traces|
 |Guardrails, 15|core.policy, reason, changed, execute, groups.group|test_phase2, test_phase3, test_phase4, public_safety.json, live group checks|PARTIAL|High. Free text can omit unknown exclusions. Ingredient tags cannot certify cross-contact|13. Request profile confirmation for unfamiliar dietary terms|
 |Evaluation, 10|live_eval.evaluate, daytime.classify and report|40 original case records, restored simulations, held-out outcomes|PARTIAL|High. Daylight sample completed late. Functional checks omit subjective quality|8. Preserve misses and retain separate cohorts|
@@ -27,9 +27,9 @@ Two valid Hinglish operations generated HTTP 400 from the provider and succeeded
 |Safety checks on supplied fixtures|PASS|Stop if any critical real mismatch emerges|
 |Original 95% task target|FAIL|28/40. Revisit coverage without changing the grader|
 |Live daytime benchmark|PARTIAL|34/40 at 14:03 IST. Scheduled noon job lacked repository access|
-|Voice hardware and graphical clients|UNVERIFIED|Owner tests below|
+|Voice hardware|UNVERIFIED|Owner audio test pending|
 |Continuous hosting through 31 January|UNVERIFIED|Check usage and service health during judging|
-|Private repository|PASS|Stay private until explicit approval|
+|Private repository|PASS|Stay private until final approval|
 |Public access requirement|FAIL|Visibility approval and signed-out verification needed|
 |Walkthrough|UNVERIFIED|Three sessions pending|
 

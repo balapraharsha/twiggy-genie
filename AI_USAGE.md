@@ -23,3 +23,7 @@ Codex reproduced the chat defects, edited the controller and UI, expanded the be
 ## Portfolio and brand pass
 
 The owner supplied the design briefs, competition goals and publishing restrictions. Codex authored the bowl mark, geometric illustrations, SVG paths, interface code, documentation, evaluation views and browser checks. Chrome captured the screenshots. The isolated rehearsal uses real controller and database operations at a fixed test hour with inference disabled. It is labeled separately from production. No human authorship, hardware test or personal source review is inferred from this workflow.
+
+## Independent review follow-up
+
+The owner supplied the audit findings and authorized free-tier live checks. Codex implemented the consent, schema, filter and streaming changes, wrote tests, drove MCP Inspector Web through Playwright and checked the deployed conversation. The graphical client was automated. Physical audio and personal walkthrough performance require the owner's participation.

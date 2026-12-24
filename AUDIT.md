@@ -44,3 +44,22 @@ All six misses remain in the denominator. Case 5 allowed ₹40 per portion for t
 The Vercel Hobby team usage snapshot during evaluation showed 0.03 of 4 active CPU hours, 5,489 of one million CDN requests and 3,111 of one million function invocations over 30 days. Reported transfer and provisioned memory each used under 1% of their allowances. Groq and Neon served the workload. Remaining account quotas were unavailable. Future uptime is unverified.
 
 Publication remains conditional because the scheduled runs missed their time slots. No release tag or competition submission. The original [28/40](live.json) and [16/40 after-hours clone](docs/assets/clone-results.json) are preserved.
+
+## Independent review follow-up · 24 December 2026
+
+**Mandatory assessment remains 84/100** on the conservative internal rubric above. No new organizer score or bonus points are inferred. The [runtime CI](https://github.com/balapraharsha/twiggy-genie/actions/runs/51551881691) passed SQLite, PostgreSQL 16, seed, scan and stress steps. Local verification passed 153 tests and 30 stress conversations. pip-audit found no known vulnerabilities in the installed Python environment. One Starlette test-client deprecation warning remains.
+
+|Area|Observed behavior and limits|
+|---|---|
+|Commerce and consent|[Live conversation](docs/consent-sse.json) with a ₹272 review, one standalone yes, one duplicate yes and exactly one order. Tests cover stale and expired approvals, withdrawal, wrong review, concurrent yes and the second high-value stage.|
+|MCP|[Inspector Web](docs/inspector.json) negotiated a production session and exercised all eight mandatory operations. The anonymous probe returned 401. The Python SDK also passed. Tool results use typed payloads with the original envelope.|
+|Policy|[Regression cases](test_release.py) distinguish price from delivery deadlines, venue from dish ratings, and stricter exclusions from preference changes. Allergen metadata cannot establish cross-contact safety.|
+|G1 · partial|Tools emit real completion events. The live preview produced two controller text fragments. The structured model plan completes before reply rendering. No provider token stream or visible typing speed is claimed.|
+|G3 · verified path|The browser deliberately lost its first SSE request, reconnected and received ACCEPTED in chat after 30.97 seconds. A separate cancellation reached chat and ended the stream. Server sampling, transient disconnects and hidden tabs can delay delivery.|
+|Other bonuses|[Feature matrix](docs/SUBMISSION.md) records memory, group approval, weather, ranking and Hinglish limits. Physical dictation and speaker output await a device report. No bonus weight is assumed.|
+
+The production evidence references runtime commit ed15eeb. The documentation pass preserves that runtime. The single new model turn reported 942 tokens. The model did not decide approval or replay. No 40-case cohort was rerun or rescored. Earlier results remain historical.
+
+### Capacity snapshot
+
+Vercel Hobby reported 0.04 of 4 active CPU hours, 6,265 of one million CDN requests, 3,964 of one million function calls, 0.01 of 10 GB origin transfer, 0.05 of 100 GB data transfer and 0.17 of 360 GB-hours memory for November 24 through December 24. This team snapshot preceded the final deployments. Neon reported 9,723,904 database bytes via a read-only query. Remaining storage and compute allowances were unavailable. Groq served the smoke request but remaining account quotas were unavailable. No payment settings were changed. These readings cannot guarantee availability through January 31.

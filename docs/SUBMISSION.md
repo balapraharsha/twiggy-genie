@@ -10,7 +10,7 @@ Next I would improve ambiguous edits, expand multilingual evaluations and valida
 
 ## Verified afternoon results
 
-**34/40** with Groq GPT-OSS 120B, 5 verified checkouts, 17/17 feasible requests and 6/6 clarifications. Zero observed constraint flags. Full workflow p50 3,000.0 ms and p95 4,140 ms. 35,618 reported tokens. [Evidence](../daytime.json). The scheduled noon run could not access the checkout. This recovery started at 14:03 IST. The earlier 28/40 production, 34/40 local rehearsal and 16/40 closed-hours results remain separate. Publication is conditional on the timing gates.
+**34/40** with Groq GPT-OSS 120B, 5 verified checkouts, 17/17 feasible requests and 6/6 clarifications. Zero observed constraint flags. Full workflow p50 3,000.0 ms and p95 4,140 ms. 35,618 reported tokens. [Evidence](../daytime.json). The scheduled noon run could not access the checkout. This recovery started at 14:03 IST. The earlier 28/40 production, 34/40 local rehearsal and 16/40 closed-hours results remain separate. The original time slots were missed. Publication requires explicit final approval.
 
 ## Two-minute judge demo
 
@@ -40,7 +40,7 @@ Next I would improve ambiguous edits, expand multilingual evaluations and valida
 |Speech|PARTIAL. Browser support and controls checked. Audio capture, transcription quality, synthesis and actual mobile hardware remain pending.|
 |Preference memory|PASS on [nine production checks](memory4.json) including disable, re-enable, isolation and current restrictions. Limited to recent uncancelled solo orders.|
 |Group checkout|PASS on [33 checks](group-live.json) and [two guests plus host](lifecycle4.json). One host order, no split payments.|
-|Tracking|PASS for five phases over about twenty real minutes in Chrome with state reads, a reload and intervening deployments. Late cancellation rejected. Ten-second polling, no push guarantee.|
+|Tracking|PASS for five phases over about twenty real minutes in Chrome with state reads, a reload and intervening deployments. Late cancellation rejected. That earlier lifecycle used polling. A separate [live chat test](consent-sse.json) verified SSE reconnection and delivery of ACCEPTED and CANCELLED.|
 |Local-time ranking|PARTIAL. The 00:30 IST Chennai session returned Lemon Rice, Schezwan Fried Rice and Paneer Biryani from open venues. Actual time matched ranking preferences. No controlled production comparison across hours.|
 |Weather|PASS for observed Mumbai retrieval of 23.8 Â°C and 0 mm with Open-Meteo attribution. Local tests reject invalid, stale and unavailable data. The reading is historical and city-level.|
 |Current evaluation|[Report](../EVALUATION_REPORT.md) separates production and rehearsal and records open gates.|
@@ -52,10 +52,10 @@ In a supported browser over HTTPS choose Mic, allow microphone access and say â€
 ## Release gates
 
 - [x] Private GitHub repository created 23 Dec 2026 at 14:27:47 UTC, after the specified cutoff. Noreply mirror preserves commit trees, times and subjects.
-- [x] Exact evaluator token contract, independent HTTP client, SDK and eight mandatory operations. [Client guide](MCP_CLIENT_GUIDE.md).
+- [x] Exact evaluator token contract, independent HTTP client, SDK, Inspector Web and eight mandatory operations. [Client guide](MCP_CLIENT_GUIDE.md).
 - [x] Incognito-equivalent fresh Chrome contexts, mobile viewport, [editable cart and safety refusal](journey4.json), persisted tracking and group workflow.
-- [x] Deployment runtime digest 73835e4893c21d68f19e9dfb2239ae6b1cfd7d6cda56e9e4c69c297264648f91 matched the tested source. It covers application modules, HTML, the ui asset directory and pyproject.toml. It excludes secrets, catalogue, result files and documentation.
-- [ ] Review the separate daylight cohort, provider capacity and any new failures. Check /ready, /health, /availability and /evaluation again near submission.
+- [x] Deployment runtime digest 6a5f79985cb6eff165ccf01f84507383add5346e5425b9d65b475cffa2d8018e matched the tested source. It covers application modules, HTML, the ui asset directory and pyproject.toml. It excludes secrets, catalogue, result files and documentation.
+- [ ] Recheck provider capacity and any new failures. Check /ready, /health, /availability and /evaluation again near submission.
 - [ ] Verify physical voice behavior before claiming hardware support. Complete the three timed [walkthroughs](TECHNICAL_MASTERY.md).
 - [ ] Monitor hosting through January 31. Check account allowances and service alerts. No uptime or credit commitment.
 
