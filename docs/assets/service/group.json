@@ -1,0 +1,54 @@
+[
+  {
+    "check": "Fresh signup 1380",
+    "passed": true
+  },
+  {
+    "check": "Invitation uses fragment only",
+    "passed": true
+  },
+  {
+    "check": "Fresh signup 390",
+    "passed": true
+  },
+  {
+    "check": "Invite scrubbed",
+    "passed": true
+  },
+  {
+    "check": "Hinglish safe recommendation",
+    "passed": true
+  },
+  {
+    "check": "https tool trace",
+    "passed": true
+  },
+  {
+    "check": "Voice support aware",
+    "passed": true
+  },
+  {
+    "check": "Mobile results fit",
+    "passed": true
+  },
+  {
+    "check": "Combined preview before checkout",
+    "passed": true
+  },
+  {
+    "check": "Chat shows live status",
+    "passed": true
+  },
+  {
+    "check": "Tracking cancellation",
+    "passed": true
+  },
+  {
+    "check": "Weather is attributed or explicitly unavailable",
+    "passed": true
+  },
+  {
+    "check": "Evaluation dashboard source",
+    "passed": true
+  }
+]

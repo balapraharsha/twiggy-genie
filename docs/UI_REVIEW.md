@@ -9,6 +9,10 @@ The initial audit found excessive unused space on the welcome screen, a composer
 |[Mobile](assets/before/mobile.png)|[Mobile](assets/production/mobile.png)|
 |[Evaluations](assets/before/evaluation.png)|[Evaluations](assets/production/evaluation.png)|
 
+## Active-service review
+
+On 24 December at 14:02 IST the [deployed browser flow](assets/service/checks.json) passed with a fresh account, a model response, an editable cart, a review dialog and order tracking through cancellation. [Phone cart](assets/service/cart-phone.png) and [desktop cart](assets/service/cart.png) show the same total. Review covered the welcome screen, account creation, light and dark conversations, discovery, orders, groups, preferences, checkout and reporting. The custom bowl mark, line icons, heading type and spacing remain consistent. Form hints are functional. Repeated category illustrations remain a visual limitation.
+
 ## Browser evidence
 
 [Recorded metrics](assets/performance.json) use one Lighthouse 13.9.1 mobile navigation per version on the same public landing URL. They describe a lab run, not real-user percentiles.
@@ -34,7 +38,7 @@ The illustrations and externalized scripts increase transfer. The app uses syste
 |Experience|17/20|Visible restrictions, clear totals and approvals. No independent usability study.|
 |Responsive behavior|14/15|Seven tested widths. Physical keyboards unverified.|
 |Accessibility|8/10|Strong automated results. Manual assistive technology review pending.|
-|Functional coverage|13/15|End-to-end rehearsal works. Final active-service production checkout and physical voice pending.|
+|Functional coverage|13/15|Production checkout passed. Physical voice pending.|
 |Performance|9/10|Fast lab load with increased bytes.|
 |Consistency|9/10|Shared assets and tokens across the product. Generated API docs retain their native styling.|
 

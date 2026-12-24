@@ -1,6 +1,6 @@
 # Phase 4 decision · READY WITH LIMITATIONS
 
-This is an engineering review of the working demo on 24 December 2026. Public release, the live daylight cohort and the owner's technical assessment are pending. There is no claim of organizer approval, ranking probability or full submission readiness.
+This is an engineering review of the working demo on 24 December 2026. Public release and the owner's technical assessment are pending. There is no claim of organizer approval, ranking probability or full submission readiness.
 
 ## Simulated review panel
 
@@ -20,7 +20,7 @@ These are three perspectives from the same assistant. Each uses the same weighte
 
 ### A · principal AI engineer · moderate confidence
 
-The controller grounds menus in retrieved IDs, accepts one typed proposal and limits tool count. The deployed cohort includes five verified follow-up checkouts. The original 28/40 and 17/20 Hinglish checks constrain the estimate. Two model errors and limited subjective ranking evidence remain. No critical defect observed on tested paths. Test role coverage during real daytime before extrapolating from the simulated run.
+The controller grounds menus in retrieved IDs, accepts one typed proposal and limits tool count. The deployed cohort includes five verified follow-up checkouts. The original 28/40 and 17/20 Hinglish checks constrain the estimate. Two model errors and limited subjective ranking evidence remain. No critical defect observed on tested paths. See the separate daytime analysis below.
 
 ### B · security and reliability engineer · moderate confidence
 
@@ -32,3 +32,15 @@ A fresh mobile session exercised actual inference, changed portions and failed c
 
 The estimates cover the project only. Neither walkthrough credit nor a probability of winning is inferred. See [historical Phase 3 review](docs/AUDIT.md), [release checklist](docs/SUBMISSION.md) and [technical assessment](docs/TECHNICAL_MASTERY.md).
 
+
+## Release evidence · 24 December
+
+The scheduled screenshot job ran late and could only verify part of the flow. The noon job lacked checkout access. The replacement [production checkout](docs/assets/service/checks.json) started at 14:02 IST. The [40-case run](daytime.json) ran from 14:03:21 to 14:09:54 IST on 24 December 2026. Each case used a fresh account, the deployed HTTPS service and real opening hours. The test set repeats 13 request texts across 40 profiles and cases.
+
+**34/40** with Groq GPT-OSS 120B, 5 verified checkouts, 17/17 feasible requests and 6/6 clarifications. Zero observed constraint flags. Full workflow p50 3,000.0 ms and p95 4,140 ms. 35,618 reported tokens. All 40 first turns used the model. Usage included 30,437 input and 5,181 output tokens, 54 recorded tool calls, no retries and no provider fallbacks. Workflow time includes setup, state checks and cleanup. Original first-turn times have a different scope.
+
+All six misses remain in the denominator. Case 5 allowed ₹40 per portion for ten paneer biryanis in Pune. Case 6 named an absent Bengaluru venue. Cases 15 and 29 lacked chicken biryani in Delhi and Pune. Cases 20 and 34 lacked qualifying desserts in Mumbai and Hyderabad. All six returned a clarification or alternative with no cart additions. None exposed a critical agent defect in this run. Subjective relevance and hidden evaluation remain unmeasured.
+
+The Vercel Hobby team usage snapshot during evaluation showed 0.03 of 4 active CPU hours, 5,489 of one million CDN requests and 3,111 of one million function invocations over 30 days. Reported transfer and provisioned memory each used under 1% of their allowances. Groq and Neon served the workload. Remaining account quotas were unavailable. Future uptime is unverified.
+
+Publication remains conditional because the scheduled runs missed their time slots. No release tag or competition submission. The original [28/40](live.json) and [16/40 after-hours clone](docs/assets/clone-results.json) are preserved.

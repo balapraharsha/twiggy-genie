@@ -7,9 +7,9 @@ The statuses describe observed paths on the synthetic commerce service. Severity
 |Authentication and data, 10|server.auth, signup, login, evaluate, core.create, locked|test_auth, test_invalid_identity, fresh token pairs in probe, real Chrome host login|PARTIAL|Medium. No token revocation or migration history, JSON state|8. Keep scoped identities and add migration and revocation tests before schema changes|
 |Commerce, 15|core.execute, reason, cart, status, eta|test_integrity, test_lifecycle, wire4, browser cancellation|PARTIAL|Medium. Centroid ETA is estimated, status polling and limited mixed-cart evaluation|13. Compare against geocoded fixtures and monitor lifecycle|
 |MCP, 20|server.tool, invoke, Result, client.connect|probe, wire4, public_filters. Two real clients negotiated remote tools|PARTIAL|Medium. Inner data generic, graphical clients pending|18. Add per-tool response typing after checking compatibility|
-|Agent, 20|agent.converse, planner.hint, stream.stream|live.json, docs/hinglish4.json and dialogue.json, 30 local chats|PARTIAL|High. Incomplete language coverage, model errors and time-dependent inventory|16. Repeat daylight run and inspect actual follow-up traces|
+|Agent, 20|agent.converse, planner.hint, stream.stream|live.json, docs/hinglish4.json and dialogue.json, 30 local chats|PARTIAL|High. Incomplete language coverage, model errors and time-dependent inventory|16. Review additional independent follow-up traces|
 |Guardrails, 15|core.policy, reason, changed, execute, groups.group|test_phase2, test_phase3, test_phase4, public_safety.json, live group checks|PARTIAL|High. Free text can omit unknown exclusions. Ingredient tags cannot certify cross-contact|13. Request profile confirmation for unfamiliar dietary terms|
-|Evaluation, 10|live_eval.evaluate, daytime.classify and report|40 original case records, restored simulations, held-out outcomes|PARTIAL|High. Daylight inference pending. Functional checks omit subjective quality|8. Preserve misses and obtain daylight results without editing baseline|
+|Evaluation, 10|live_eval.evaluate, daytime.classify and report|40 original case records, restored simulations, held-out outcomes|PARTIAL|High. Daylight sample completed late. Functional checks omit subjective quality|8. Preserve misses and retain separate cohorts|
 |Engineering, 10|deploy.ps1, server.ready, build, scan_history, CI|production fingerprint, persistent group flow, SQLite and PostgreSQL suites|PARTIAL|Medium. Worker-local throttles, one transient test failure and no uptime guarantee|8. Monitor quotas, rerun flakiness checks, gate release on CI|
 |Bonus, up to 30|index.html, groups.group, agent.weather and converse|See submission package and live records|UNVERIFIED allocation|Unknown weights and physical audio|0 claimed. Demonstrate verified paths and request judging|
 
@@ -26,7 +26,7 @@ Two valid Hinglish operations generated HTTP 400 from the provider and succeeded
 |Exact fresh token and eight remote tools|PASS|Preserve paths and schema compatibility|
 |Safety checks on supplied fixtures|PASS|Stop if any critical real mismatch emerges|
 |Original 95% task target|FAIL|28/40. Revisit coverage without changing the grader|
-|Live daytime benchmark|UNVERIFIED|Scheduled separately for 24 December at noon IST|
+|Live daytime benchmark|PARTIAL|34/40 at 14:03 IST. Scheduled noon job lacked repository access|
 |Voice hardware and graphical clients|UNVERIFIED|Owner tests below|
 |Continuous hosting through 31 January|UNVERIFIED|Check usage and service health during judging|
 |Private repository|PASS|Stay private until explicit approval|

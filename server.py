@@ -138,6 +138,7 @@ def build():
     files = "app.py groups.py planner.py agent.py client.py core.py server.py stream.py index.html dashboard.html pyproject.toml".split()
     files.extend(str(p) for p in sorted(Path("ui").glob("*")) if p.is_file())
     return {
+        "commit": os.getenv("RELEASE_COMMIT"),
         "runtime": sha256(
             b"".join(Path(f).read_bytes().replace(b"\r\n", b"\n") for f in files)
         ).hexdigest()

@@ -37,7 +37,7 @@ Promise.all(
       raw = live.rows,
       passed = (rows) => rows.filter((r) => r.passed).length;
     $("meta").textContent =
-      "Production · " +
+      "Original sample · " +
       s.models.join(", ") +
       " · " +
       new Date(s.timestamp).toLocaleString("en-IN", {
@@ -128,38 +128,30 @@ Promise.all(
         .join(" · ");
     const h = day.summary;
     if (h) {
-      $("day").textContent =
-        "Daytime · " +
-        h.timestamp +
-        " · " +
-        h.passed +
-        "/" +
-        h.attempts +
-        " passed · " +
-        h.genuine +
-        " model turns · " +
-        h.fallbacks +
-        " fallbacks · " +
-        h.feasible_pass +
-        "/" +
-        h.feasible +
-        " feasible · " +
-        h.clarified +
-        "/" +
-        h.clarification +
-        " clarifications · " +
-        h.safety_flags +
-        " flags · " +
-        h.tokens +
-        " tokens · " +
-        h.retries +
-        " retries · " +
-        h.provider_failures +
-        " provider failures · workflow p50 " +
-        h.p50 +
-        " ms · p95 " +
-        h.p95 +
-        " ms";
+      const panel = $("day");
+      panel.hidden = false;
+      const stamp = new Date(h.timestamp).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+      });
+      panel.append(
+        elem("h2", "Daytime production run"),
+        elem("small", stamp + " IST · " + h.models.join(", ")),
+        elem(
+          "p",
+          h.passed + "/" + h.attempts + " passed · " +
+          h.feasible_pass + "/" + h.feasible + " feasible · " +
+          h.clarified + "/" + h.clarification + " clarifications · " +
+          h.safe_nonfulfillment + "/" + h.impossible + " unavailable requests safely unfilled · " +
+          h.safety_flags + " safety flags",
+        ),
+        elem(
+          "small",
+          h.genuine + " model turns · " + h.fallbacks + " fallbacks · " +
+          h.tokens.toLocaleString() + " tokens · " + h.retries + " retries · " +
+          h.provider_failures + " provider failures · Full workflow p50 " +
+          h.p50 + " ms · p95 " + h.p95 + " ms",
+        ),
+      );
       $("cohort").add(new Option("Daytime", "day"));
     }
     function flagged(r) {

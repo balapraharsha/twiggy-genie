@@ -64,7 +64,7 @@ with sync_playwright() as engine:
         )["final"]
         if final.get("provider", {}).get("status") == "quota":
             raise SystemExit("Quota stop")
-        print(final["kind"], final["message"], flush=True)
+        print(final["kind"], flush=True)
         return final
 
     h = onboard(base, 1380)

@@ -8,6 +8,10 @@ Twiggy Genie turns English and Hinglish food requests into filtered menus, edita
 FastAPI and PostgreSQL enforce profile restrictions and explicit checkout while Groq proposes typed actions over MCP.
 Next I would improve ambiguous edits, expand multilingual evaluations and validate delivery estimates.
 
+## Verified afternoon results
+
+**34/40** with Groq GPT-OSS 120B, 5 verified checkouts, 17/17 feasible requests and 6/6 clarifications. Zero observed constraint flags. Full workflow p50 3,000.0 ms and p95 4,140 ms. 35,618 reported tokens. [Evidence](../daytime.json). The scheduled noon run could not access the checkout. This recovery started at 14:03 IST. The earlier 28/40 production, 34/40 local rehearsal and 16/40 closed-hours results remain separate. Publication is conditional on the timing gates.
+
 ## Two-minute judge demo
 
 |Elapsed|Action|
@@ -24,7 +28,7 @@ Next I would improve ambiguous edits, expand multilingual evaluations and valida
 2. Minute two. Trace agent.converse through planner.hint and client.connect. Contrast typed provider proposals with actual MCP trace events. Show why a model cannot approve a purchase.
 3. Minute three. Trace core.reason and cart, then show test_threshold and test_concurrent. Explain the atomic order record and stale review rejection.
 4. Minute four. Show the three-user lifecycle and host-only approval in groups.py. Explain the lost-acknowledgment test and the difference between polling and SSE.
-5. Minute five. Reconcile 28/40 live with 34/40 simulated. Open the first Hinglish mismatch. Explain how the budget protects the user and which implementation work was assisted.
+5. Minute five. Reconcile 28/40 original live, 34/40 afternoon live and 34/40 simulated. Open the first Hinglish mismatch. Explain how the budget protects the user and which implementation work was assisted.
 
 ## Feature evidence
 

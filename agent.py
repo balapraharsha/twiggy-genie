@@ -337,7 +337,7 @@ async def converse(app, u, auth, text, queue=None, review=None):
             candidates.sort(key=lambda d: d[metric], reverse=metric == "rating")
             return finish(
                 " · ".join(
-                    f"{d['name']} ₹{d['price']} / {d['eta']} min / ★{d['rating']}"
+                    f"{d['name']} ₹{d['price']} / {d['eta']} min / rated {d['rating']}/5"
                     for d in candidates
                 ),
                 "comparison",

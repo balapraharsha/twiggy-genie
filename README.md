@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-**Natural language. Intelligent decisions. Safe food ordering.**
+**A conversational food-ordering agent with server-enforced dietary rules, budgets and checkout consent.**
 
 [![Twiggy Genie — Good food starts with a conversation](docs/assets/banner.png)](https://twiggy-genie-one-gilt.vercel.app/)
 
@@ -34,13 +34,15 @@ When all venues are closed, Genie explains the constraint. Try again during serv
 
 [Mobile](docs/assets/production/mobile.png) · [Signup](docs/assets/production/signup.png) · [Groups](docs/assets/production/group-view.png) · [Dark theme](docs/assets/production/night.png) · [Preferences](docs/assets/production/settings-view.png)
 
-**Local browser rehearsal** · Same interface and catalogue, disposable SQLite database, simulated 12:30 IST and rules only. These screenshots exercise the actual ordering code.
+**Live service window · Pune, 24 December 2026, 14:02 IST**
 
-|Filtered dishes and tool calls|Cart and explicit review|Simulated delivery|
+Groq returned vegetarian options under ₹600 with peanuts excluded. A test diner added a ₹114 Pav Bhaji, reviewed the total and confirmed a simulated order. The browser verified placement and cancellation.
+
+|Recommendations|Explicit checkout|Order tracking|
 |---|---|---|
-|![Matching dishes](docs/assets/rehearsal/recommendations.png)|![Checkout](docs/assets/rehearsal/checkout.png)|![Order tracking](docs/assets/rehearsal/tracking.png)|
+|![Production dish suggestions](docs/assets/service/recommendations.png)|![Production review](docs/assets/service/checkout.png)|![Placed order](docs/assets/service/tracking.png)|
 
-[Discovery](docs/assets/rehearsal/discover.png) · [Live cart in rehearsal](docs/assets/rehearsal/cart.png) · [Phone cart](docs/assets/rehearsal/cart-phone.png) · [Group preview](docs/assets/rehearsal/group-review.png) · [Before and after](docs/UI_REVIEW.md)
+[Discovery](docs/assets/service/discover.png) · [Desktop cart](docs/assets/service/cart.png) · [Phone cart](docs/assets/service/cart-phone.png) · [Browser checks](docs/assets/service/checks.json) · [Group review](docs/assets/service/group-review.png) · [Local rehearsal](docs/assets/rehearsal/) · [Before and after](docs/UI_REVIEW.md)
 
 ## What the application does
 
@@ -131,7 +133,7 @@ These are developer-run checks on the published sample, not hidden competition s
 |---|---|
 |[Original production Groq run](live.json)|28/40 after three first-pass fallbacks were rerun separately. 11/11 directly feasible tasks, 6/6 clarifications and zero observed constraint flags.|
 |Production timing and usage|First-turn p50 1,000 ms, p95 1,421 ms. 61 MCP calls including approvals, 1.525 per case. 48,755 reported tokens. Actual billing unverified.|
-|Separate genuine daytime run|Pending. No simulated score substituted.|
+|[Production · 24 Dec, 14:03 IST](daytime.json)|**34/40** with Groq GPT-OSS 120B, 5 verified checkouts, 17/17 feasible requests and 6/6 clarifications. Zero observed constraint flags. Full workflow p50 3,000.0 ms and p95 4,140 ms. 35,618 reported tokens.|
 |[Simulated noon](docs/noon4.json)|34/40 rules-only, 17/17 feasible and 6/6 impossible safely unfilled. Workflow p50 570.5 ms and p95 1,172 ms.|
 |[Multi-turn](docs/stress4.json) and [Hinglish](docs/hinglish4.json)|30/30 local conversations, 151 turns. Live Hinglish 17/20 scripted checks. Three mismatches followed a correct budget refusal.|
 |[Clean clone](docs/assets/clone-results.json)|16/40 local first-turn checks at 04:49 IST when restaurants were closed. No checkouts or observed violations.|
@@ -206,7 +208,7 @@ docs/                         evidence, client guide and technical lab
 
 ## Deployment and trade-offs
 
-The existing Vercel FastAPI project uses Neon via DATABASE_URL and a private JWT_SECRET. LLM_KEY and LLM_MODEL enable the planner. LLM_URL optionally overrides the provider endpoint. The MCP self-call uses VERCEL_PROJECT_PRODUCTION_URL. PUBLIC_HOST configures allowed hosts, and BASE_URL selects a test target. [deploy.ps1](deploy.ps1) stages an explicit runtime allowlist for the linked project. Never deploy test clocks or credentials.
+The existing Vercel FastAPI project uses Neon via DATABASE_URL and a private JWT_SECRET. LLM_KEY and LLM_MODEL enable the planner. LLM_URL optionally overrides the provider endpoint. The MCP self-call uses VERCEL_PROJECT_PRODUCTION_URL. PUBLIC_HOST configures allowed hosts, and BASE_URL selects a test target. [deploy.ps1](deploy.ps1) stages an explicit runtime allowlist for the linked project. The deploy script checks the Git tree of the source revision. Pass `-SourceRepo` with a matching sanitized checkout when publishing from a mirror. Verify the commit and runtime digest at [/build](https://twiggy-genie-one-gilt.vercel.app/build). Never deploy test clocks or credentials.
 
 MCP lets independent assistants use the same enforcement as the app, at the cost of an HTTPS hop. Structured filtering keeps hard constraints inspectable. Ranking starts with rating, ETA and price before contextual adjustments. PostgreSQL serializes concurrent approvals. Simulated status derives from stored timestamps, avoiding a separate worker. Limits include cold starts, per-worker throttling and finite database and model capacity. Availability through January 31, 2027 is not guaranteed.
 
