@@ -122,7 +122,8 @@ async def converse(app, u, auth, text, queue=None, review=None):
     compare = bool(re.search(r"\b(compare|cheapest|fastest|highest rated)\b", t))
     intent = None
     telemetry = {"status": "direct"}
-    approval = t.rstrip(".!") in {
+    approval = "?" not in text and t in {
+        "yes",
         "confirm",
         "confirm again",
         "yes, place the order",
@@ -138,6 +139,12 @@ async def converse(app, u, auth, text, queue=None, review=None):
         )
         or t == "no"
     )
+    rating = re.search(
+        r"\b(?:rated|rating|stars?)\s*(?:of|at least|above|>=)?\s*(\d(?:\.\d+)?)"
+        r"|\b(\d(?:\.\d+)?)\s*\+?\s*(?:stars?|rated|rating)",
+        t,
+    )
+    floor = float(rating[1] or rating[2]) if rating else 0
     with locked(u) as (_, st):
         st["turn"] = turn = uid()
         refs = st.get("suggestions", [])
@@ -192,15 +199,18 @@ async def converse(app, u, auth, text, queue=None, review=None):
         before = dict(st["rules"])
         items = st["items"]
         rules = st["rules"]
-        price = re.search(
-            r"(?:under|below|within|budget|up to|less than|₹)\s*₹?\s*(\d+)", t
+        # A delivery deadline or a star rating is not an INR amount.
+        monetary = re.sub(
+            r"\b\d+(?:\.\d+)?\s*\+?\s*(?:min(?:ute)?s?|stars?|rating)\b", "", t
         )
         caps = {
-            int(v)
+            int(v.replace(",", ""))
             for v in re.findall(
-                r"(?:under|below|within|budget|up to|less than|₹)\s*₹?\s*(\d+)", t
+                r"(?:under|below|within|budget(?: of)?|up to|less than|at most|no more than|₹)\s*₹?\s*(\d+(?:,\d{3})*)",
+                monetary,
             )
         }
+        price = bool(caps)
         if caps and not decline:
             rules["budget"] = min(caps)
         priority = ["jain", "veg", "eggetarian", "nonveg"]
@@ -212,7 +222,9 @@ async def converse(app, u, auth, text, queue=None, review=None):
             ("jain", "jain"),
             ("eggetarian", "eggetarian"),
         ]:
-            if re.search(r"\b" + word + r"\b", t):
+            if re.search(
+                r"\b" + word + r"\b", re.sub(r"non[- ]veg(?:etarian)?", "nonveg", t)
+            ):
                 rules["diet"] = min(diet, rules.get("diet", diet), key=priority.index)
         # Expand coordinated exclusions before normalizing each ingredient.
         exclusions = re.findall(
@@ -226,6 +238,9 @@ async def converse(app, u, auth, text, queue=None, review=None):
                 for clause in exclusions
                 for part in re.split(r",|\b(?:and|or|aur|ya)\b|&|/", clause)
             )
+        )
+        restriction_text = restriction_text.replace("tree-nut", "tree nut").replace(
+            "ground-nut", "groundnut"
         )
         for a, names in {**aliases, "nuts": ["nut"]}.items():
             if any(
@@ -599,6 +614,7 @@ async def converse(app, u, auth, text, queue=None, review=None):
             if not (
                 query
                 or climate
+                or rating
                 or cuisine
                 or price
                 or words.intersection(
@@ -621,6 +637,7 @@ async def converse(app, u, auth, text, queue=None, review=None):
             next_filters = dict(
                 query=query,
                 cuisine=cuisine,
+                min_restaurant_rating=floor,
                 min_spice=4 if "spicy" in words or h and h.spice == "spicy" else 1,
                 max_spice=2 if "mild" in words or h and h.spice == "mild" else 5,
                 max_price=p["budget"] // n,
@@ -735,12 +752,15 @@ async def converse(app, u, auth, text, queue=None, review=None):
                         "No eligible match. Your diet and allergy restrictions remain active.",
                         "blocked",
                     )
-                next_filters = dict(max_price=p["budget"] // n, max_eta=p["max_eta"])
+                next_filters = dict(
+                    max_price=p["budget"] // n,
+                    max_eta=p["max_eta"],
+                    min_restaurant_rating=floor,
+                )
                 alt = (
                     await call(
                         "search_restaurants",
-                        max_price=p["budget"] // n,
-                        max_eta=p["max_eta"],
+                        **next_filters,
                     )
                 )["matches"][:3]
                 if alt:

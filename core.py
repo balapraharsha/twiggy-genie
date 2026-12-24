@@ -91,7 +91,16 @@ centres = {
     for city in cities
 }
 aliases = {
-    "peanut": ["peanuts", "groundnut", "groundnuts", "moongphali"],
+    "peanut": [
+        "peanuts",
+        "groundnut",
+        "groundnuts",
+        "moongphali",
+        "mungfali",
+        "moongfali",
+        "ground nut",
+        "ground nuts",
+    ],
     "tree_nut": [
         "tree nuts",
         "tree nut",
@@ -101,17 +110,24 @@ aliases = {
         "cashews",
         "walnut",
         "tree_nuts",
+        "walnuts",
+        "pistachio",
+        "pistachios",
+        "hazelnut",
+        "hazelnuts",
     ],
-    "soy": ["soya", "soybean"],
+    "soy": ["soya", "soybean", "soybeans"],
     "egg": ["eggs"],
     "shellfish": ["prawn", "shrimp", "prawns", "crab"],
     "gluten": ["wheat"],
-    "dairy": ["milk", "lactose"],
+    "dairy": ["milk", "lactose", "paneer", "cheese", "butter", "ghee"],
 }
 
 
 def norm(a):
-    a = a.lower().strip()
+    a = " ".join(a.lower().replace("-", " ").split())
+    if a == "nut":
+        return "nuts"
     return next((k for k, v in aliases.items() if a in v), a)
 
 
@@ -337,6 +353,7 @@ def execute(u, action, **args):
                         <= d["spice_level"]
                         <= args.get("max_spice", 5)
                         or d["rating"] < args.get("min_rating", 0)
+                        or r["rating"] < args.get("min_restaurant_rating", 0)
                     ):
                         continue
                     out.append(

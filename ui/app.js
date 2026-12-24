@@ -329,9 +329,90 @@ async function refresh(reset = false) {
   }
   await track();
 }
+let watcher, retryTimer, failures = 0, orderSnapshot = {}, readSequence = 0;
+function watchOrders() {
+  if (watcher || retryTimer || document.hidden || !token) return;
+  if (!Object.values(orderSnapshot).some(s => !["DELIVERED", "CANCELLED"].includes(s))) return;
+  const active = new AbortController();
+  watcher = active;
+  const timeout = setTimeout(() => active.abort(), 60000);
+  (async () => {
+    let terminal = false;
+    try {
+      const response = await fetch("/api/order-events", {
+        headers: { Authorization: "Bearer " + token },
+        signal: active.signal,
+      });
+      if (response.status === 401) {
+        terminal = true;
+        $("notice").textContent = "Sign in again for delivery updates.";
+        return;
+      }
+      if (!response.ok) throw Error("Status stream unavailable");
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      while (watcher === active) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += value;
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop();
+        for (const frame of frames) {
+          if (!frame.startsWith("data: ")) continue;
+          const event = JSON.parse(frame.slice(6));
+          const changes = Object.entries(event.states).filter(([id, state]) =>
+            orderSnapshot[id] !== state);
+          if (changes.length) {
+            await track();
+            for (const [id, state] of changes) {
+              if (orderSnapshot[id] === state)
+                $("feed").append(message("Order " + id.slice(-6) + " · " + state.replaceAll("_", " ")));
+            }
+          }
+          failures = 0;
+          if (event.terminal) {
+            terminal = true;
+            return;
+          }
+        }
+      }
+    } catch {
+      failures++;
+    } finally {
+      clearTimeout(timeout);
+      active.abort();
+      if (watcher !== active) return;
+      watcher = null;
+      if (!terminal && !document.hidden) {
+        retryTimer = setTimeout(async () => {
+          try {
+            if (failures) await track();
+          } catch {
+            $("notice").textContent = "Retrying delivery updates…";
+          } finally {
+            retryTimer = null;
+            watchOrders();
+          }
+        }, failures ? Math.min(10000, 1000 * 2 ** failures) : 1000);
+      }
+    }
+  })();
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    watcher?.abort();
+    watcher = null;
+    clearTimeout(retryTimer);
+    retryTimer = null;
+  } else if (token) track().catch(fail);
+});
 async function track() {
   if (!token) return;
+  const sequence = ++readSequence;
   let r = await tool("orders");
+  if (sequence !== readSequence) return;
+  orderSnapshot = Object.fromEntries(r.orders.map(x => [x.order_id, x.status]));
+  watchOrders();
   const expanded = new Set(
     [...$("live").querySelectorAll("details[open]")].map(
       (d) => d.dataset.order,
@@ -403,13 +484,6 @@ async function track() {
       btn("Discover food", () => go("discover")),
     );
 }
-setInterval(() => {
-  if (!document.hidden && $("live").querySelector("details"))
-    track().catch(() => {
-      $("notice").textContent =
-        "Status refresh failed. Retry with Track latest.";
-    });
-}, 10000);
 function stale() {
   document.querySelectorAll("#feed button").forEach((b) => {
     if (b.textContent.startsWith("Confirm")) b.disabled = true;
@@ -450,6 +524,7 @@ async function send(text, review = null) {
   feed.querySelectorAll("button").forEach((b) => (b.disabled = true));
   feed.append(el("p", text, "bubble"));
   $("scroll").scrollTop = $("scroll").scrollHeight;
+  const draft = el("p", "", "answer");
   try {
     let reader = (await api("stream", { text, review })).body
         .pipeThrough(new TextDecoderStream())
@@ -464,7 +539,10 @@ async function send(text, review = null) {
       buffer = parts.pop();
       for (let part of parts) {
         let v = JSON.parse(part.slice(6));
-        if (v.final) answer = v.final;
+        if (v.delta) {
+          if (!draft.isConnected) feed.append(draft);
+          draft.append(document.createTextNode(v.delta));
+        } else if (v.final) answer = v.final;
         else {
           let d = el("details", "");
           d.append(
@@ -517,6 +595,7 @@ async function send(text, review = null) {
             : "Direct action",
       ),
     );
+    draft.remove();
     if (!answer.kind.startsWith("confirm"))
       feed.append(message(answer.message));
     if (answer.kind === "blocked") {
@@ -586,6 +665,7 @@ async function send(text, review = null) {
     feed.append(btn("Refresh cart and orders", () => refresh().catch(fail)));
     await refresh().catch(fail);
   } finally {
+    draft.remove();
     $("notice").classList.remove("busy");
     $("stop").hidden = true;
     busy = false;

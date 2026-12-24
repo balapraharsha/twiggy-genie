@@ -85,17 +85,19 @@ async def auth(req: Request, next):
             header = req.headers.get("authorization", "")
             if not header.startswith("Bearer "):
                 raise jwt.InvalidTokenError()
-            req.state.uid = jwt.decode(
+            claims = jwt.decode(
                 header[7:],
                 key,
                 algorithms=["HS256"],
                 options={"require": ["sub", "exp"]},
-            )["sub"]
+            )
+            req.state.uid = claims["sub"]
+            req.state.expires = claims["exp"]
         except jwt.InvalidTokenError:
             return JSONResponse(
                 {"detail": "Sign in again"}, 401, headers={"WWW-Authenticate": "Bearer"}
             )
-    if path in ("/api/chat", "/api/stream"):
+    if path in ("/api/chat", "/api/stream", "/api/order-events"):
         bucket = (req.state.uid, "chat", int(time.time() / 60))
         limits[bucket] += 1
         if limits[bucket] > 40:
@@ -141,7 +143,7 @@ def build():
         "commit": os.getenv("RELEASE_COMMIT"),
         "runtime": sha256(
             b"".join(Path(f).read_bytes().replace(b"\r\n", b"\n") for f in files)
-        ).hexdigest()
+        ).hexdigest(),
     }
 
 
@@ -248,9 +250,87 @@ def save(req: Request, data: Profile):
         return cart(st, False)
 
 
-class Result(BaseModel):
+from typing import Generic, TypeVar
+from typing_extensions import NotRequired, TypedDict
+
+
+class Dish(TypedDict):
+    id: str
+    restaurant_id: str
+    name: str
+    veg_type: Literal["veg", "egg", "nonveg"]
+    jain_friendly: bool
+    spice_level: int
+    allergens: list[str]
+    price: int
+    prep_minutes: int
+    rating: float
+
+
+class Match(Dish):
+    restaurant: str
+    cuisine: str
+    eta: int
+    restaurant_rating: float
+
+
+class Coverage(BaseModel):
+    restaurant: bool
+    cuisine: bool
+    open_matches: int
+    compatible: int
+    minimum: int | None
+
+
+class MenuData(BaseModel):
+    matches: list[Match]
+    count: int
+    coverage: Coverage
+    open_count: int
+
+
+class Line(Dish):
+    quantity: int
+    blocked: str | None
+    diner: NotRequired[str]
+
+
+class CartData(BaseModel):
+    items: list[Line]
+    total: int
+    budget: int
+    version: int
+
+
+class PreviewData(CartData):
+    confirmation_id: str
+    expires: float
+    level: Literal[1, 2]
+
+
+class OrderData(TypedDict):
+    order_id: str
+    status: Literal[
+        "PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"
+    ]
+    items: list[Line]
+    total: int
+    budget: int
+    version: NotRequired[int]
+    group: NotRequired[bool]
+    restaurants: NotRequired[list[str]]
+
+
+class OrderList(BaseModel):
+    orders: list[OrderData]
+
+
+Payload = TypeVar("Payload")
+
+
+class Result(BaseModel, Generic[Payload]):
     ok: bool
-    data: dict | None = None
+    data: Payload | None = None
     error: str | None = None
 
 
@@ -262,12 +342,13 @@ def run(u, name, params):
                 row["restaurants"] = sorted(
                     {restaurants[d["restaurant_id"]]["name"] for d in row["items"]}
                 )
-        return Result(ok=True, data=data)
+        return responses[name](ok=True, data=data)
     except ValueError as e:
-        return Result(ok=False, error=str(e))
+        return responses[name](ok=False, error=str(e))
 
 
 schemas = {}
+responses = {}
 
 
 def tool(fn):
@@ -280,6 +361,7 @@ def tool(fn):
     schemas[name] = create_model(
         name + "Args", __config__=ConfigDict(extra="forbid"), **fields
     )
+    responses[name] = inspect.signature(fn).return_annotation
     sdk.tool()(fn)
     return fn
 
@@ -307,14 +389,15 @@ def search_restaurants(
     min_spice: int = 1,
     max_spice: int = 5,
     min_rating: float = 0,
+    min_restaurant_rating: float = 0,
     offset: Annotated[int, Field(ge=0)] = 0,
-) -> Result:
-    """Find open restaurants via ranked dishes in profile city. Prices INR, ETA minutes, spice 1–5. Page by 30."""
+) -> Result[MenuData]:
+    """Find open restaurants via ranked dishes in profile city. Prices INR, ETA minutes, spice 1–5. min_rating filters dishes, min_restaurant_rating filters venues. Page by 30."""
     return invoke("search_restaurants", locals())
 
 
 @tool
-def get_menu(ctx: Context, restaurant_id: str) -> Result:
+def get_menu(ctx: Context, restaurant_id: str) -> Result[MenuData]:
     """List eligible dishes by restaurant ID."""
     return invoke("get_menu", locals())
 
@@ -326,7 +409,7 @@ def add_to_cart(
     quantity: Qty = 1,
     request_id: Annotated[str, Field(min_length=8, max_length=80)] | None = None,
     expected_version: int | None = None,
-) -> Result:
+) -> Result[CartData]:
     """Increment dish quantity. Reuse request_id for retries within the last 64 keyed adds."""
     return invoke("add_to_cart", locals())
 
@@ -339,49 +422,49 @@ def update_cart(
     replace_id: str | None = None,
     replace_one: bool = False,
     expected_version: int | None = None,
-) -> Result:
+) -> Result[CartData]:
     """Set absolute quantity, zero removes. Optional replace_id swaps a whole line or one unit with replace_one=true."""
     return invoke("update_cart", locals())
 
 
 @tool
-def view_cart(ctx: Context) -> Result:
+def view_cart(ctx: Context) -> Result[CartData]:
     """Read current items and total INR."""
     return invoke("view_cart", locals())
 
 
 @tool
-def preview_order(ctx: Context) -> Result:
+def preview_order(ctx: Context) -> Result[PreviewData]:
     """Create a five minute preview. Show user and wait for explicit approval."""
     return invoke("preview_order", locals())
 
 
 @tool
-def confirm_high_value(ctx: Context, confirmation_id: str) -> Result:
+def confirm_high_value(ctx: Context, confirmation_id: str) -> Result[PreviewData]:
     """After first approval of level 2, rotate ID and request second human approval."""
     return invoke("confirm_high_value", locals())
 
 
 @tool
-def place_order(ctx: Context, confirmation_id: str) -> Result:
+def place_order(ctx: Context, confirmation_id: str) -> Result[OrderData]:
     """Consume current level 1 confirmation after explicit user approval."""
     return invoke("place_order", locals())
 
 
 @tool
-def track_order(ctx: Context, order_id: str | None = None) -> Result:
+def track_order(ctx: Context, order_id: str | None = None) -> Result[OrderData]:
     """Track own order, latest by default."""
     return invoke("track_order", locals())
 
 
 @tool
-def cancel_order(ctx: Context, order_id: str | None = None) -> Result:
+def cancel_order(ctx: Context, order_id: str | None = None) -> Result[OrderData]:
     """Cancel own placed or accepted order, latest by default."""
     return invoke("cancel_order", locals())
 
 
 @tool
-def orders(ctx: Context) -> Result:
+def orders(ctx: Context) -> Result[OrderList]:
     """List recent orders newest first."""
     return invoke("orders", locals())
 
@@ -407,7 +490,12 @@ async def chat(req: Request, data: Turn):
     )
 
 
-from stream import stream
+from stream import stream, order_events
+
+
+@app.get("/api/order-events")
+async def order_updates(req: Request):
+    return order_events(req.state.uid, req.state.expires)
 
 
 @app.post("/api/stream")
