@@ -1064,6 +1064,14 @@ article button {
   grid-template-columns: repeat(4, 1fr);
   margin: 26px 0 18px;
 }
+#day {
+  margin: 24px 0 32px;
+}
+#day small {
+  display: block;
+  line-height: 1.6;
+}
+#day,
 #stats > div,
 .grid section,
 .report details {
